@@ -1,8 +1,8 @@
-# Inventory Button — SkyBlock Shortcuts
+# Better Inventory
 
 [English](README_EN.md) | 繁體中文
 
-Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可自訂的指令快捷按鈕。
+Minecraft Java Edition 26.3 的 Fabric 客戶端模組，提供背包指令快捷、格子鎖定與快捷交換。
 
 ## 畫面預覽
 
@@ -28,7 +28,7 @@ Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可�
 
 ## 下載與安裝
 
-1. 到 [Releases](https://github.com/milkcandy0119/inventory-button/releases) 下載最新版本的 `skyblock-shortcuts-<版本>.jar`；不要下載 `-sources.jar`。
+1. 到 [Releases](https://github.com/milkcandy0119/inventory-button/releases) 下載最新版本的 `better-inventory-<版本>.jar`；不要下載 `-sources.jar`。
 2. 安裝 Minecraft Java 版 26.3、Fabric Loader 0.20.1 以上，以及對應 26.3 的 [Fabric API](https://modrinth.com/mod/fabric-api)。
 3. 把模組 JAR 和 Fabric API 放進啟動器實例的 `mods` 資料夾。Prism Launcher 可在實例的「編輯 → Mods」加入。
 4. 使用 Fabric 26.3 啟動遊戲。更新時請先移除舊版模組 JAR。
@@ -45,9 +45,9 @@ Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可�
 
 也可在圖示欄輸入 `username:Notch`，以該玩家的頭顱作為圖示。皮膚由 Minecraft 載入，載入期間或無法取得玩家資料時可能顯示預設頭像；玩家名稱格式錯誤時顯示屏障圖示。
 
-### 實驗性功能：物品格鎖定與綁定
+### 物品格鎖定與綁定
 
-此分支為測試版本，尚未併入正式版。預設游標指向有物品的玩家背包格，按一下 `L` 鎖定或解鎖；鎖定格的右上角會顯示紅色像素鎖頭。快捷鍵可在 Minecraft「控制設定」的 SkyBlock Shortcuts 分類中修改。鎖定、解鎖和解除連接都會播放提示音效。
+預設游標指向有物品的玩家背包格，按一下 `L` 鎖定或解鎖；鎖定格的右上角會顯示紅色像素鎖頭。快捷鍵可在 Minecraft「控制設定」的 Better Inventory 分類中修改。鎖定、解鎖和解除連接都會播放提示音效。
 
 已在隔離單人世界測試鎖定、阻止移動與丟棄、解鎖；格子綁定和交換尚未完成端到端測試，也尚未測試 Hypixel 或其他模組相容性。
 
@@ -55,10 +55,11 @@ Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可�
 
 鎖定的是**格子而不是物品 UUID**，設定按玩家及伺服器保存，但不區分同一伺服器內的 SkyBlock profile。為避免間接移動鎖定格內的物品，有鎖定格時會保守阻擋一般 Shift 快速移動及雙擊收集；已綁定且未鎖定的兩格仍可交換。保護是客戶端功能，無法阻止伺服器或其他模組直接變更物品，也不保證涵蓋所有自訂選單或失線情況。建議先在單人世界以低價值物品測試。
 
-Hypixel 不保證第三方模組安全或合規，並禁止自動化遊戲操作；本實驗功能即使使用單次原版交換，仍不能保證符合伺服器規則。詳見 [Hypixel Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications)。
+Hypixel 不保證第三方模組安全或合規，並禁止自動化遊戲操作；即使使用單次原版交換，仍不能保證符合伺服器規則。詳見 [Hypixel Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications)。
 
 ## 更新紀錄
 
+- **1.6.0** — 專案更名為 Better Inventory；新增物品格鎖定、彩色格子綁定、快捷交換及音效。
 - **1.5.0** — 新增 `username:玩家名稱` 格式，支援使用玩家頭顱作為快捷圖示。
 - **1.4.1** — 將提示模式按鈕移至背包左側快捷格上方，並將英文 `Command` 縮寫為 `Comm`。
 - **1.4.0** — 將編輯和提示顯示設為獨立按鈕；提示可選名稱、指令或兩者並記住選擇。

@@ -1,8 +1,8 @@
-# Inventory Button — SkyBlock Shortcuts
+# Better Inventory
 
 English | [繁體中文](README.md)
 
-A client-side Fabric mod for Minecraft: Java Edition 26.3 that adds customizable command shortcuts beside your inventory.
+A client-side Fabric mod for Minecraft: Java Edition 26.3 with customizable inventory shortcuts, slot locking, and quick swaps.
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A client-side Fabric mod for Minecraft: Java Edition 26.3 that adds customizable
 
 ## Download and installation
 
-1. Download the latest `skyblock-shortcuts-<version>.jar` from [Releases](https://github.com/milkcandy0119/inventory-button/releases). Do not use the `-sources.jar` file.
+1. Download the latest `better-inventory-<version>.jar` from [Releases](https://github.com/milkcandy0119/inventory-button/releases). Do not use the `-sources.jar` file.
 2. Install Minecraft: Java Edition 26.3, Fabric Loader 0.20.1 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3.
 3. Place the mod JAR and Fabric API in the launcher's instance `mods` folder. In Prism Launcher, you can add them under **Edit → Mods**.
 4. Launch the Fabric 26.3 profile. When updating, remove the old mod JAR first.
@@ -45,9 +45,9 @@ Icons support Minecraft item IDs and SkyBlock item IDs found in your inventory. 
 
 You can also enter `username:Notch` in the icon field to use that player's head. Minecraft loads the skin; a default head may appear while it loads or if the profile cannot be retrieved. Invalid username formats show a barrier icon.
 
-### Experimental: slot locking and binding
+### Slot locking and binding
 
-This feature is on a test branch and is not part of the stable release. Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot shows a small red pixel padlock in its upper-right corner. Change the key under **Controls → SkyBlock Shortcuts**. Locking, unlocking, and unlinking play feedback sounds.
+Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot shows a small red pixel padlock in its upper-right corner. Change the key under **Controls → Better Inventory**. Locking, unlocking, and unlinking play feedback sounds.
 
 Locking, blocking movement and dropping, and unlocking have been tested in an isolated single-player world. Slot binding and swapping have not yet been tested end to end, and Hypixel and other-mod compatibility have not been verified.
 
@@ -55,10 +55,11 @@ Hold `L` and move from one slot to another, then release to bind them. One slot 
 
 This locks **slots, not item UUIDs**. Locks and bindings are scoped to the player and server, not individual SkyBlock profiles. While any slot is locked, ordinary shift-click quick moves and double-click collection are conservatively blocked to prevent indirect movement. Unlocked bound swaps still work. Client-side protection cannot prevent server- or other mod-driven changes and may not cover every custom menu or disconnection. Test with low-value items in a single-player world first.
 
-Hypixel does not guarantee third-party mods are safe or compliant and prohibits automated gameplay. Using one vanilla swap action does not guarantee this experimental feature is allowed; see [Hypixel Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications).
+Hypixel does not guarantee third-party mods are safe or compliant and prohibits automated gameplay. Using one vanilla swap action does not guarantee this feature is allowed; see [Hypixel Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications).
 
 ## Version history
 
+- **1.6.0** — Renamed the project to Better Inventory and added slot locking, colored slot bindings, quick swaps, and sound feedback.
 - **1.5.0** — Added `username:PlayerName` icons for player heads.
 - **1.4.1** — Moved the tooltip mode button above the left-hand slots and shortened `Command` to `Comm`.
 - **1.4.0** — Added separate edit and tooltip mode buttons; the tooltip can show the name, command, or both and remembers the selection.

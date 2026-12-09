@@ -16,7 +16,7 @@ import java.util.logging.Logger;
 
 public final class SkyBlockShortcutsClient implements ClientModInitializer {
     public static final String MOD_ID = "skyblockshortcuts";
-    public static final Logger LOGGER = Logger.getLogger("SkyBlock Shortcuts");
+    public static final Logger LOGGER = Logger.getLogger("Better Inventory");
     private static KeyMapping openEditor;
     public static boolean editing;
 
@@ -48,6 +48,6 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
     }
 
     public static Component title() {
-        return Component.literal("SkyBlock Command Shortcuts");
+        return Component.literal("Better Inventory");
     }
 }

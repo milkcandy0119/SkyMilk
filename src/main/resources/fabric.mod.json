@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "skyblockshortcuts",
   "version": "${version}",
-  "name": "SkyBlock Shortcuts",
-  "description": "Configurable inventory command buttons for Hypixel SkyBlock.",
+  "name": "Better Inventory",
+  "description": "Customizable inventory shortcuts and slot locking for Hypixel SkyBlock.",
   "authors": ["You"],
   "environment": "client",
   "entrypoints": {
