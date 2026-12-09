@@ -27,6 +27,8 @@ public final class IconResolver {
                 if (matchesSkyBlockId(stack, id)) return stack.copy();
             }
         }
+        ItemStack fromCatalog = SkyBlockItemCatalog.resolve(id);
+        if (!fromCatalog.isEmpty()) return fromCatalog;
         return new ItemStack(Items.BARRIER);
     }
 
@@ -34,6 +36,7 @@ public final class IconResolver {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
         CompoundTag extraAttributes = data.copyTag().getCompoundOrEmpty("ExtraAttributes");
-        return wantedId.equalsIgnoreCase(extraAttributes.getString("id").orElse(""));
+        return wantedId.equalsIgnoreCase(extraAttributes.getString("id").orElse(""))
+                || wantedId.equalsIgnoreCase(data.copyTag().getString("id").orElse(""));
     }
 }

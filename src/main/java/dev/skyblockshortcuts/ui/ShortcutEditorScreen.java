@@ -2,6 +2,7 @@ package dev.skyblockshortcuts.ui;
 
 import dev.skyblockshortcuts.IconResolver;
 import dev.skyblockshortcuts.ShortcutExecutor;
+import dev.skyblockshortcuts.SkyBlockItemCatalog;
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.config.ShortcutEntry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,6 +12,8 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.component.CustomData;
@@ -23,9 +26,12 @@ public final class ShortcutEditorScreen extends Screen {
     private final int slot;
     private final ShortcutEntry draft;
     private EditBox nameField, iconField, actionField;
-    private List<String> itemSuggestions = List.of();
+    private record Choice(String label, String value) {}
+    private List<Choice> itemSuggestions = List.of();
     private List<String> commandSuggestions = List.of();
     private int commandRequest;
+    private int selectedSuggestion;
+    private int catalogSize;
 
     public ShortcutEditorScreen(Screen parent, int slot) {
         super(Component.literal("Edit shortcut"));
@@ -36,6 +42,7 @@ public final class ShortcutEditorScreen extends Screen {
     }
 
     @Override protected void init() {
+        SkyBlockItemCatalog.load();
         int left = width / 2 - 150;
         nameField = addRenderableWidget(new EditBox(font, left, 72, 300, 20, Component.literal("Button name")));
         iconField = addRenderableWidget(new EditBox(font, left, 114, 300, 20, Component.literal("Icon item ID")));
@@ -52,26 +59,31 @@ public final class ShortcutEditorScreen extends Screen {
     }
 
     private void suggestItems(String value) {
+        selectedSuggestion = 0;
         String query = value.toLowerCase(Locale.ROOT);
         if (query.isBlank()) { itemSuggestions = List.of(); return; }
-        var results = new java.util.TreeSet<String>();
+        var results = new ArrayList<Choice>();
+        for (var item : SkyBlockItemCatalog.search(query, 40)) results.add(new Choice(item.name() + "  [" + item.id() + "]", item.id()));
         for (var id : BuiltInRegistries.ITEM.keySet()) {
             String candidate = id.toString();
-            if (candidate.contains(query)) results.add(candidate);
+            if (candidate.contains(query)) results.add(new Choice(candidate, candidate));
         }
         if (minecraft.player != null) {
             for (var stack : minecraft.player.getInventory().getNonEquipmentItems()) {
                 CustomData data = stack.get(DataComponents.CUSTOM_DATA);
                 if (data == null) continue;
-                String id = data.copyTag().getCompoundOrEmpty("ExtraAttributes").getString("id").orElse("");
-                if (!id.isEmpty() && id.toLowerCase(Locale.ROOT).contains(query)) results.add(id);
+                var tag = data.copyTag();
+                String id = tag.getCompoundOrEmpty("ExtraAttributes").getString("id").orElse(tag.getString("id").orElse(""));
+                String name = stack.getHoverName().getString();
+                if (!id.isEmpty() && (id.toLowerCase(Locale.ROOT).contains(query) || name.toLowerCase(Locale.ROOT).contains(query)) && results.stream().noneMatch(c -> c.value().equalsIgnoreCase(id))) results.add(new Choice(name + "  [" + id + "]", id));
             }
         }
-        itemSuggestions = results.stream().limit(5).toList();
+        itemSuggestions = results.stream().limit(40).toList();
     }
 
     private void suggestCommands(String value) {
         int request = ++commandRequest;
+        selectedSuggestion = 0;
         commandSuggestions = List.of();
         if (!value.startsWith("/") || minecraft.getConnection() == null) return;
         String command = value.substring(1);
@@ -79,24 +91,45 @@ public final class ShortcutEditorScreen extends Screen {
         var parsed = connection.getCommands().parse(command, connection.getSuggestionsProvider());
         connection.getCommands().getCompletionSuggestions(parsed).thenAccept(suggestions -> minecraft.execute(() -> {
             if (request != commandRequest || !actionField.getValue().equals(value)) return;
-            commandSuggestions = suggestions.getList().stream().map(s -> "/" + s.apply(command)).distinct().limit(5).toList();
+            commandSuggestions = suggestions.getList().stream().map(s -> "/" + s.apply(command)).distinct().limit(100).toList();
         }));
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        if (event.isCycleFocus() && !event.hasShiftDown()) {
-            if (iconField.isFocused() && !itemSuggestions.isEmpty()) {
-                iconField.setValue(itemSuggestions.getFirst());
-                iconField.moveCursorToEnd(false);
-                return true;
-            }
-            if (actionField.isFocused() && !commandSuggestions.isEmpty()) {
-                actionField.setValue(commandSuggestions.getFirst());
-                actionField.moveCursorToEnd(false);
-                return true;
-            }
+        int count = suggestionCount();
+        if (count > 0) selectedSuggestion = Math.min(selectedSuggestion, count - 1);
+        if (count > 0 && (event.isUp() || event.isDown())) {
+            selectedSuggestion = Math.floorMod(selectedSuggestion + (event.isDown() ? 1 : -1), count);
+            return true;
+        }
+        if (count > 0 && (event.isCycleFocus() || event.isConfirmation())) {
+            acceptSuggestion(selectedSuggestion);
+            return true;
         }
         return super.keyPressed(event);
+    }
+
+    private int suggestionCount() { return iconField.isFocused() ? itemSuggestions.size() : actionField.isFocused() ? commandSuggestions.size() : 0; }
+    private int firstVisible() { return Math.max(0, Math.min(selectedSuggestion - 6, suggestionCount() - 7)); }
+    private void acceptSuggestion(int index) {
+        if (iconField.isFocused()) { String value = itemSuggestions.get(index).value(); iconField.setValue(value); iconField.moveCursorToEnd(false); }
+        else if (actionField.isFocused()) { String value = commandSuggestions.get(index); actionField.setValue(value); actionField.moveCursorToEnd(false); }
+    }
+
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int count = suggestionCount(), rows = Math.min(7, count);
+        int top = (iconField.isFocused() ? 114 : 156) - rows * 14 - 2;
+        int left = width / 2 - 150;
+        if (count > 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= left && event.x() < left + 300 && event.y() >= top && event.y() < top + rows * 14) {
+            acceptSuggestion(firstVisible() + (int)(event.y() - top) / 14);
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (catalogSize != SkyBlockItemCatalog.size()) { catalogSize = SkyBlockItemCatalog.size(); suggestItems(iconField.getValue()); }
     }
 
     private void updateDraft() {
@@ -133,11 +166,21 @@ public final class ShortcutEditorScreen extends Screen {
         graphics.text(font, "Button name", left, 59, 0xFFFFFFFF);
         graphics.text(font, "Icon: Minecraft item ID or SkyBlock item ID", left, 101, 0xFFFFFFFF);
         graphics.text(font, "Command (starts with /) or local function", left, 143, 0xFFFFFFFF);
-        graphics.item(IconResolver.resolve(iconField.getValue()), left + 305, 114);
+        String preview = iconField.isFocused() && !itemSuggestions.isEmpty() ? itemSuggestions.get(Math.min(selectedSuggestion, itemSuggestions.size()-1)).value() : iconField.getValue();
+        graphics.item(IconResolver.resolve(preview), left + 305, 114);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        List<String> suggestions = iconField.isFocused() ? itemSuggestions : actionField.isFocused() ? commandSuggestions : List.of();
-        if (!suggestions.isEmpty()) {
-            graphics.text(font, "Tab: " + String.join("  |  ", suggestions), left, 226, 0xFFFFFF55);
+        int count = suggestionCount();
+        if (count > 0) {
+            selectedSuggestion = Math.min(selectedSuggestion, count - 1);
+            int rows = Math.min(7, count), start = firstVisible();
+            int top = (iconField.isFocused() ? 114 : 156) - rows * 14 - 2;
+            graphics.nextStratum();
+            graphics.fill(left, top, left + 300, top + rows * 14, 0xEE101010);
+            for (int i = 0; i < rows; i++) {
+                int index = start + i;
+                String label = iconField.isFocused() ? itemSuggestions.get(index).label() : commandSuggestions.get(index);
+                graphics.text(font, font.plainSubstrByWidth(label, 292), left + 4, top + i * 14 + 3, index == selectedSuggestion ? 0xFFFFFF55 : 0xFFCCCCCC);
+            }
         }
     }
 }
