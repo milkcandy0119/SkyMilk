@@ -6,4 +6,7 @@ out/
 *.iml
 temurin-*-jdk.zip
 jdk-*/
+/publication-history/
+/prepare-publication.ps1
+/publish-releases.ps1
 
