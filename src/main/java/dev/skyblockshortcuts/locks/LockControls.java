@@ -110,7 +110,7 @@ public final class LockControls {
                 int x = pos.skyblockshortcuts$getLeft() + slot.x, y = pos.skyblockshortcuts$getTop() + slot.y;
                 if (ItemLocks.isLocked(index)) {
                     graphics.outline(x, y, 16, 16, 0xFFFF5555);
-                    graphics.text(Minecraft.getInstance().font, "L", x + 1, y + 1, 0xFFFF5555);
+                    renderLockIcon(graphics, x + 6, y + 4);
                 } else if (ItemLocks.partner(index) != null) {
                     graphics.outline(x, y, 16, 16, SlotStates.pairColor(index, ItemLocks.partner(index)));
                 }
@@ -123,6 +123,19 @@ public final class LockControls {
                     graphics.outline(x - 1, y - 1, 18, 18, 0xFFFFFF55);
                 }
             }
+        }
+
+        /** A small padlock, drawn directly so it works without an emoji font. */
+        private void renderLockIcon(GuiGraphicsExtractor graphics, int x, int y) {
+            // Silver shackle.
+            graphics.fill(x + 2, y, x + 6, y + 1, 0xFFE5E9ED);
+            graphics.fill(x + 1, y + 1, x + 3, y + 4, 0xFFBDC5CE);
+            graphics.fill(x + 5, y + 1, x + 7, y + 4, 0xFF8D99A6);
+            // Gold body and keyhole.
+            graphics.fill(x, y + 4, x + 8, y + 10, 0xFFB97913);
+            graphics.fill(x + 1, y + 4, x + 7, y + 9, 0xFFFFCE3D);
+            graphics.fill(x + 1, y + 4, x + 7, y + 5, 0xFFFFE891);
+            graphics.fill(x + 3, y + 6, x + 5, y + 8, 0xFF70420F);
         }
     }
 }
