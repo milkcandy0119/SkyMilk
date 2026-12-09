@@ -47,7 +47,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
                 if (child instanceof ShortcutIconButton shortcut) shortcut.refreshTooltip();
             }
         }).tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())))
-                .bounds(leftPos + imageWidth + 2, topPos + 178, 56, 20).build());
+                .bounds(leftPos - 44, topPos - 22, 42, 20).build());
     }
 
     private static Component tooltipModeLabel() {

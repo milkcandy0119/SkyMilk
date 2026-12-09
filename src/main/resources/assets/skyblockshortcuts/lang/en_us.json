@@ -5,7 +5,7 @@
   "skyblockshortcuts.button.done": "Done",
   "skyblockshortcuts.mode.both": "Both",
   "skyblockshortcuts.mode.name": "Name",
-  "skyblockshortcuts.mode.command": "Command",
+  "skyblockshortcuts.mode.command": "Comm",
   "skyblockshortcuts.tooltip.mode": "Shortcut tooltip: %s\nClick to change",
   "skyblockshortcuts.tooltip.edit": "Edit shortcuts",
   "skyblockshortcuts.tooltip.empty": "Left-click to add a shortcut"
