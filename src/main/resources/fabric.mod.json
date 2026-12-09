@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "skyblockshortcuts",
+  "version": "${version}",
+  "name": "SkyBlock Shortcuts",
+  "description": "Configurable inventory command buttons for Hypixel SkyBlock.",
+  "authors": ["You"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.skyblockshortcuts.SkyBlockShortcutsClient"]
+  },
+  "mixins": ["skyblockshortcuts.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}
+

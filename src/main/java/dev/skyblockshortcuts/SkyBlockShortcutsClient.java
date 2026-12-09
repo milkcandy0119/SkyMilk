@@ -1,0 +1,46 @@
+package dev.skyblockshortcuts;
+
+import dev.skyblockshortcuts.config.ShortcutConfig;
+import dev.skyblockshortcuts.ui.ShortcutEditorScreen;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+import java.util.logging.Logger;
+
+public final class SkyBlockShortcutsClient implements ClientModInitializer {
+    public static final String MOD_ID = "skyblockshortcuts";
+    public static final Logger LOGGER = Logger.getLogger("SkyBlock Shortcuts");
+    private static KeyMapping openEditor;
+
+    @Override
+    public void onInitializeClient() {
+        ShortcutConfig.load();
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        openEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.skyblockshortcuts.open_editor",
+                InputConstants.KEY_O,
+                category
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openEditor.consumeClick()) {
+                client.gui.setScreen(new ShortcutEditorScreen(client.gui.screen()));
+            }
+        });
+    }
+
+    public static void openEditor() {
+        Minecraft client = Minecraft.getInstance();
+        client.gui.setScreen(new ShortcutEditorScreen(client.gui.screen()));
+    }
+
+    public static Component title() {
+        return Component.literal("SkyBlock Command Shortcuts");
+    }
+}

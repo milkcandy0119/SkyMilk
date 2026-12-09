@@ -1,0 +1,49 @@
+package dev.skyblockshortcuts.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.skyblockshortcuts.SkyBlockShortcutsClient;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ShortcutConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("skyblock-shortcuts.json");
+    private static ShortcutConfig instance = new ShortcutConfig();
+
+    public List<ShortcutEntry> shortcuts = new ArrayList<>();
+
+    public static ShortcutConfig get() {
+        return instance;
+    }
+
+    public static void load() {
+        if (!Files.exists(PATH)) {
+            instance.shortcuts.add(new ShortcutEntry("Hub", "minecraft:ender_pearl", "/warp hub"));
+            save();
+            return;
+        }
+        try {
+            instance = GSON.fromJson(Files.readString(PATH, StandardCharsets.UTF_8), ShortcutConfig.class);
+            if (instance == null || instance.shortcuts == null) instance = new ShortcutConfig();
+        } catch (Exception exception) {
+            SkyBlockShortcutsClient.LOGGER.warning("Could not read skyblock-shortcuts.json: " + exception.getMessage());
+            instance = new ShortcutConfig();
+        }
+    }
+
+    public static void save() {
+        try {
+            Files.createDirectories(PATH.getParent());
+            Files.writeString(PATH, GSON.toJson(instance), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            SkyBlockShortcutsClient.LOGGER.warning("Could not save skyblock-shortcuts.json: " + exception.getMessage());
+        }
+    }
+}

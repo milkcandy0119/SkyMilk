@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.skyblockshortcuts.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["InventoryScreenMixin"],
+  "injectors": {"defaultRequire": 1}
+}
+
