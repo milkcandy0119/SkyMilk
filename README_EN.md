@@ -12,7 +12,7 @@ English | [繁體中文](README.md)
 ## Usage
 
 1. Install Minecraft: Java Edition 26.3, Fabric Loader 0.20.1 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3.
-2. Download the latest `better-inventory-<version>.jar` from [Releases](https://github.com/milkcandy0119/inventory-button/releases) and place it with Fabric API in the instance's `mods` folder. Do not use the `-sources.jar` file; remove the old mod JAR when updating.
+2. Download the latest `better-inventory-<version>.jar` from [Releases](https://github.com/milkcandy0119/better_inventory/releases) and place it with Fabric API in the instance's `mods` folder. Do not use the `-sources.jar` file; remove the old mod JAR when updating.
 3. Open your inventory and click **Edit**. Left-click an empty slot to add a shortcut or an existing button to edit it, right-click to delete, and drag to move or swap buttons. Enter a name, icon and command beginning with `/`, then select **Save & Done**.
 4. The icon field accepts Minecraft item IDs, SkyBlock item IDs, and player names such as `username:Notch`. If the instance has `skyblock-repo-cache/items.min.json`, its SkyBlock item names are searchable; otherwise searches are limited to registered items and items in your inventory. Command suggestions depend on the server.
 5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → Better Inventory**.

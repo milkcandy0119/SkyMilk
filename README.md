@@ -12,7 +12,7 @@
 ## 使用方法
 
 1. 安裝 Minecraft Java 版 26.3、Fabric Loader 0.20.1 以上及對應 26.3 的 [Fabric API](https://modrinth.com/mod/fabric-api)。
-2. 從 [Releases](https://github.com/milkcandy0119/inventory-button/releases) 下載最新的 `better-inventory-<版本>.jar`，連同 Fabric API 放入實例的 `mods` 資料夾。不要使用 `-sources.jar`，更新時先移除舊版 JAR。
+2. 從 [Releases](https://github.com/milkcandy0119/better_inventory/releases) 下載最新的 `better-inventory-<版本>.jar`，連同 Fabric API 放入實例的 `mods` 資料夾。不要使用 `-sources.jar`，更新時先移除舊版 JAR。
 3. 開啟背包，點擊 **Edit／編輯**：左鍵空格新增快捷、左鍵現有按鈕編輯、右鍵刪除、拖曳可移動或交換位置。設定好名稱、圖示與以 `/` 開頭的指令後按 **Save & Done**。
 4. 圖示欄可輸入 Minecraft 物品 ID、SkyBlock 物品 ID，或 `username:Notch` 這類玩家名稱。若實例有 `skyblock-repo-cache/items.min.json`，也可搜尋其中的 SkyBlock 物品名稱；否則僅能搜尋註冊物品與背包中的物品。指令建議取決於伺服器提供的內容。
 5. 游標指向有物品的玩家背包格，按 `L` 鎖定或解鎖；按住 `L` 從一格移到另一格再放開可建立綁定，按一下已綁定的格子可解除連接。快捷鍵可在控制設定的 **Better Inventory** 分類修改。
