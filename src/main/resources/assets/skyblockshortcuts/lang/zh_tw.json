@@ -1,5 +1,6 @@
 {
   "key.skyblockshortcuts.open_editor": "開啟 SkyBlock 指令快捷設定",
+  "key.skyblockshortcuts.lock_slot": "鎖定／綁定背包格",
   "key.category.skyblockshortcuts.main": "SkyBlock 指令快捷",
   "skyblockshortcuts.button.edit": "編輯",
   "skyblockshortcuts.button.done": "完成",
@@ -8,6 +9,16 @@
   "skyblockshortcuts.mode.command": "指令",
   "skyblockshortcuts.tooltip.mode": "快捷提示：%s\n點擊切換",
   "skyblockshortcuts.tooltip.edit": "編輯快捷按鈕",
-  "skyblockshortcuts.tooltip.empty": "左鍵新增快捷按鈕"
+  "skyblockshortcuts.tooltip.empty": "左鍵新增快捷按鈕",
+  "skyblockshortcuts.lock.unavailable": "請選擇有物品的玩家背包格。",
+  "skyblockshortcuts.lock.locked": "格子已鎖定",
+  "skyblockshortcuts.lock.unlocked": "格子已解鎖",
+  "skyblockshortcuts.lock.protected": "已阻止操作：背包格受到保護",
+  "skyblockshortcuts.lock.bind_requires_hotbar": "請綁定一個快捷欄格與一個背包或盔甲格。",
+  "skyblockshortcuts.lock.bind_locked": "請先解鎖兩個格子。",
+  "skyblockshortcuts.lock.bound": "格子已綁定；Shift 點擊其中一格即可交換。",
+  "skyblockshortcuts.lock.unbound": "格子綁定已解除。",
+  "skyblockshortcuts.lock.swap_blocked": "無法交換：請檢查游標、鎖定狀態與裝備相容性。",
+  "skyblockshortcuts.lock.save_failed": "無法儲存物品鎖定設定。"
 }
 

@@ -1,5 +1,6 @@
 {
   "key.skyblockshortcuts.open_editor": "Open SkyBlock Shortcuts",
+  "key.skyblockshortcuts.lock_slot": "Lock / bind inventory slot",
   "key.category.skyblockshortcuts.main": "SkyBlock Shortcuts",
   "skyblockshortcuts.button.edit": "Edit",
   "skyblockshortcuts.button.done": "Done",
@@ -8,6 +9,16 @@
   "skyblockshortcuts.mode.command": "Comm",
   "skyblockshortcuts.tooltip.mode": "Shortcut tooltip: %s\nClick to change",
   "skyblockshortcuts.tooltip.edit": "Edit shortcuts",
-  "skyblockshortcuts.tooltip.empty": "Left-click to add a shortcut"
+  "skyblockshortcuts.tooltip.empty": "Left-click to add a shortcut",
+  "skyblockshortcuts.lock.unavailable": "Select an occupied player-inventory slot to lock.",
+  "skyblockshortcuts.lock.locked": "Slot locked",
+  "skyblockshortcuts.lock.unlocked": "Slot unlocked",
+  "skyblockshortcuts.lock.protected": "Action blocked: protected inventory slot",
+  "skyblockshortcuts.lock.bind_requires_hotbar": "Bind one hotbar slot to one non-hotbar inventory or armor slot.",
+  "skyblockshortcuts.lock.bind_locked": "Unlock both slots before binding them.",
+  "skyblockshortcuts.lock.bound": "Slots linked; Shift-click either slot to swap.",
+  "skyblockshortcuts.lock.unbound": "Slot link removed.",
+  "skyblockshortcuts.lock.swap_blocked": "Swap blocked: check the cursor, lock status, and equipment compatibility.",
+  "skyblockshortcuts.lock.save_failed": "Could not save item-lock settings."
 }
 
