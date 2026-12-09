@@ -47,7 +47,7 @@ You can also enter `username:Notch` in the icon field to use that player's head.
 
 ### Experimental: slot locking and binding
 
-This feature is on a test branch and is not part of the stable release. Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot shows a red outline and padlock icon. Change the key under **Controls → SkyBlock Shortcuts**. Locking, unlocking, and unlinking play feedback sounds.
+This feature is on a test branch and is not part of the stable release. Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot shows a small red pixel padlock in its upper-right corner. Change the key under **Controls → SkyBlock Shortcuts**. Locking, unlocking, and unlinking play feedback sounds.
 
 Locking, blocking movement and dropping, and unlocking have been tested in an isolated single-player world. Slot binding and swapping have not yet been tested end to end, and Hypixel and other-mod compatibility have not been verified.
 
