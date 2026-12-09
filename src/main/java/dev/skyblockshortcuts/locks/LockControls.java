@@ -112,7 +112,7 @@ public final class LockControls {
                     graphics.outline(x, y, 16, 16, 0xFFFF5555);
                     graphics.text(Minecraft.getInstance().font, "L", x + 1, y + 1, 0xFFFF5555);
                 } else if (ItemLocks.partner(index) != null) {
-                    graphics.outline(x, y, 16, 16, 0xFF55FF55);
+                    graphics.outline(x, y, 16, 16, SlotStates.pairColor(index, ItemLocks.partner(index)));
                 }
                 if (index == started) graphics.outline(x - 1, y - 1, 18, 18, 0xFFFFFF55);
             }

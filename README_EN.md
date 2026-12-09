@@ -47,11 +47,11 @@ You can also enter `username:Notch` in the icon field to use that player's head.
 
 ### Experimental: slot locking and binding
 
-This feature is on a test branch and is not part of the stable release. Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot has a red outline. Change the key under **Controls → SkyBlock Shortcuts**.
+This feature is on a test branch and is not part of the stable release. Hover an occupied player-inventory slot and tap `L` to lock or unlock it; a locked slot has a red outline. Change the key under **Controls → SkyBlock Shortcuts**. Locking, unlocking, and unlinking play feedback sounds.
 
 Locking, blocking movement and dropping, and unlocking have been tested in an isolated single-player world. Slot binding and swapping have not yet been tested end to end, and Hypixel and other-mod compatibility have not been verified.
 
-Hold `L` and move from one slot to another, then release to bind them. One slot must be in the hotbar; the other may be in the main inventory or a vanilla armor slot. Linked slots have green outlines. Shift-left-click either linked slot to send a single vanilla hotbar swap action. Both slots must be unlocked, the cursor must be empty, and the armor slot must accept the item. Repeat the binding gesture on the same pair to unlink them.
+Hold `L` and move from one slot to another, then release to bind them. One slot must be in the hotbar; the other may be in the main inventory or a vanilla armor slot. Each linked pair has its own outline color. Shift-left-click either linked slot to send a single vanilla hotbar swap action. A slot can be locked or linked, not both: unlock slots before linking them, or tap `L` on either linked slot to unlink it. The cursor must be empty and the armor slot must accept the item before swapping.
 
 This locks **slots, not item UUIDs**. Locks and bindings are scoped to the player and server, not individual SkyBlock profiles. While any slot is locked, ordinary shift-click quick moves and double-click collection are conservatively blocked to prevent indirect movement. Unlocked bound swaps still work. Client-side protection cannot prevent server- or other mod-driven changes and may not cover every custom menu or disconnection. Test with low-value items in a single-player world first.
 

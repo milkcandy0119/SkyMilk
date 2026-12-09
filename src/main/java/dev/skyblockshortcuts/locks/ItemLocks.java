@@ -6,6 +6,8 @@ import dev.skyblockshortcuts.SkyBlockShortcutsClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -34,6 +36,11 @@ public final class ItemLocks {
             ItemLocks loaded = GSON.fromJson(Files.readString(PATH, StandardCharsets.UTF_8), ItemLocks.class);
             if (loaded == null || loaded.locked == null || loaded.bindings == null) throw new IOException("Invalid configuration");
             state = loaded;
+            // Preserve protection if a previous test build saved a conflicting lock and link.
+            state.locked.forEach((key, set) -> {
+                Map<Integer, Integer> map = state.bindings.get(key);
+                if (set != null && map != null) SlotStates.enforceExclusive(set, map);
+            });
         } catch (Exception e) {
             loadFailed = true;
             SkyBlockShortcutsClient.LOGGER.warning("Item locks could not be loaded; changes are disabled: " + e.getMessage());
@@ -85,38 +92,40 @@ public final class ItemLocks {
     public static boolean isLocked(Slot slot) { return isLocked(playerSlot(slot)); }
     public static Integer partner(int index) { return pairs().get(index); }
     public static boolean anyLocked() { return !locks().isEmpty(); }
-    public static boolean isHotbar(int index) { return index >= 0 && index < 9; }
+    public static boolean isHotbar(int index) { return SlotStates.isHotbar(index); }
 
     public static void toggle(Slot slot) {
         int index = playerSlot(slot);
-        if (index < 0 || !slot.hasItem() || scope() == null || loadFailed) { message("lock.unavailable"); return; }
+        if (index < 0 || scope() == null || loadFailed) { message("lock.unavailable"); return; }
         Set<Integer> set = locks();
-        boolean added = set.add(index);
-        if (!added) set.remove(index);
-        if (!save()) { if (added) set.remove(index); else set.add(index); message("lock.save_failed"); return; }
-        message(added ? "lock.locked" : "lock.unlocked");
+        Map<Integer, Integer> map = pairs();
+        Set<Integer> oldLocks = new HashSet<>(set);
+        Map<Integer, Integer> oldPairs = new HashMap<>(map);
+        SlotStates.Change change = SlotStates.tap(set, map, index, slot.hasItem());
+        if (change == SlotStates.Change.EMPTY) { message("lock.unavailable"); return; }
+        if (!save()) { set.clear(); set.addAll(oldLocks); map.clear(); map.putAll(oldPairs); message("lock.save_failed"); return; }
+        switch (change) {
+            case LOCKED -> { message("lock.locked"); sound(0.8f); }
+            case UNLOCKED -> { message("lock.unlocked"); sound(1.2f); }
+            case UNBOUND -> { message("lock.unbound"); sound(0.55f); }
+            default -> { }
+        }
     }
 
     public static void bind(int first, int second) {
-        if (scope() == null || loadFailed || first < 0 || second < 0 || first == second || !(isHotbar(first) ^ isHotbar(second))) {
-            message("lock.bind_requires_hotbar"); return;
-        }
-        if (isLocked(first) || isLocked(second)) { message("lock.bind_locked"); return; }
+        if (scope() == null || loadFailed) { message("lock.unavailable"); return; }
         Map<Integer, Integer> map = pairs();
         Map<Integer, Integer> previous = new HashMap<>(map);
-        if (java.util.Objects.equals(map.get(first), second)) {
-            map.remove(first); map.remove(second);
-        } else {
-            removePair(map, first); removePair(map, second);
-            map.put(first, second); map.put(second, first);
-        }
+        SlotStates.Change change = SlotStates.bind(locks(), map, first, second);
+        if (change == SlotStates.Change.INVALID_PAIR) { message("lock.bind_requires_hotbar"); return; }
+        if (change == SlotStates.Change.LOCKED_PAIR) { message("lock.bind_locked"); return; }
         if (!save()) { map.clear(); map.putAll(previous); message("lock.save_failed"); return; }
-        message(map.containsKey(first) ? "lock.bound" : "lock.unbound");
+        message(change == SlotStates.Change.BOUND ? "lock.bound" : "lock.unbound");
+        sound(change == SlotStates.Change.BOUND ? 1.6f : 0.55f);
     }
 
-    private static void removePair(Map<Integer, Integer> map, int index) {
-        Integer other = map.remove(index);
-        if (other != null) map.remove(other);
+    private static void sound(float pitch) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
     }
 
     public static void message(String key) {
