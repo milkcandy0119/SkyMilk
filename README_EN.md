@@ -21,8 +21,11 @@ A client-side Fabric mod for Minecraft: Java Edition 26.3 that adds customizable
 
 Icons support Minecraft item IDs and SkyBlock item IDs found in your inventory. If another SkyBlock mod provides `skyblock-repo-cache/items.min.json` in the instance, you can also search that local catalog by SkyBlock item name or ID. Without it, searches are limited to registered Minecraft items and items in your inventory.
 
+You can also enter `username:Notch` in the icon field to use that player's head. Minecraft loads the skin; a default head may appear while it loads or if the profile cannot be retrieved. Invalid username formats show a barrier icon.
+
 ## Version history
 
+- **1.5.0** — Added `username:PlayerName` icons for player heads.
 - **1.4.1** — Moved the tooltip mode button above the left-hand slots and shortened `Command` to `Comm`.
 - **1.4.0** — Added separate edit and tooltip mode buttons; the tooltip can show the name, command, or both and remembers the selection.
 - **1.3.0** — Added keyboard- and mouse-selectable suggestion lists and local SkyBlock item name and icon search.

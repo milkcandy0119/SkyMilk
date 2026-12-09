@@ -8,14 +8,34 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ResolvableProfile;
+
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 /** Resolves vanilla/modded ids first, then SkyBlock ExtraAttributes.id values in the local inventory. */
 public final class IconResolver {
+    private static final String USERNAME_PREFIX = "username:";
+    private static final Map<String, ItemStack> PLAYER_HEADS = new LinkedHashMap<>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, ItemStack> eldest) {
+            return size() > 128;
+        }
+    };
     private IconResolver() {
     }
 
     public static ItemStack resolve(String iconId) {
         String id = iconId == null ? "" : iconId.trim();
+        if (id.regionMatches(true, 0, USERNAME_PREFIX, 0, USERNAME_PREFIX.length())) {
+            String username = id.substring(USERNAME_PREFIX.length()).trim();
+            if (!username.matches("[A-Za-z0-9_]{1,16}")) return new ItemStack(Items.BARRIER);
+            return PLAYER_HEADS.computeIfAbsent(username.toLowerCase(Locale.ROOT), key -> {
+                ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+                head.set(DataComponents.PROFILE, ResolvableProfile.createUnresolved(username));
+                return head;
+            }).copy();
+        }
         Identifier key = Identifier.tryParse(id);
         if (key != null && BuiltInRegistries.ITEM.containsKey(key)) {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(key));

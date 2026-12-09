@@ -164,7 +164,7 @@ public final class ShortcutEditorScreen extends Screen {
         graphics.centeredText(font, title, width / 2, 24, 0xFFFFFFFF);
         int left = width / 2 - 150;
         graphics.text(font, "Button name", left, 59, 0xFFFFFFFF);
-        graphics.text(font, "Icon: Minecraft item ID or SkyBlock item ID", left, 101, 0xFFFFFFFF);
+        graphics.text(font, "Icon: item ID or username:PlayerName", left, 101, 0xFFFFFFFF);
         graphics.text(font, "Command (starts with /) or local function", left, 143, 0xFFFFFFFF);
         String preview = iconField.isFocused() && !itemSuggestions.isEmpty() ? itemSuggestions.get(Math.min(selectedSuggestion, itemSuggestions.size()-1)).value() : iconField.getValue();
         graphics.item(IconResolver.resolve(preview), left + 305, 114);
