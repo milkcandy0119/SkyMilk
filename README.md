@@ -4,6 +4,28 @@
 
 Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可自訂的指令快捷按鈕。
 
+## 畫面預覽
+
+**背包快捷按鈕**
+
+![背包兩側的快捷按鈕](docs/screenshots/inventory.png)
+
+**編輯模式：顯示可用格子**
+
+![背包編輯模式](docs/screenshots/edit-mode.png)
+
+**快捷按鈕設定**
+
+![快捷名稱、圖示與指令設定](docs/screenshots/shortcut-editor.png)
+
+**指令建議**
+
+![指令補完建議清單](docs/screenshots/command-suggestions.png)
+
+**SkyBlock 物品搜尋**
+
+![依名稱搜尋 SkyBlock 物品](docs/screenshots/item-search.png)
+
 ## 下載與安裝
 
 1. 到 [Releases](https://github.com/milkcandy0119/inventory-button/releases) 下載最新版本的 `skyblock-shortcuts-<版本>.jar`；不要下載 `-sources.jar`。

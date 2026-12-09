@@ -4,6 +4,28 @@ English | [繁體中文](README.md)
 
 A client-side Fabric mod for Minecraft: Java Edition 26.3 that adds customizable command shortcuts beside your inventory.
 
+## Screenshots
+
+**Inventory shortcuts**
+
+![Shortcut buttons beside the inventory](docs/screenshots/inventory.png)
+
+**Edit mode and available slots**
+
+![Inventory shortcut edit mode](docs/screenshots/edit-mode.png)
+
+**Shortcut editor**
+
+![Shortcut name, icon, and command editor](docs/screenshots/shortcut-editor.png)
+
+**Command suggestions**
+
+![Command completion suggestions](docs/screenshots/command-suggestions.png)
+
+**SkyBlock item search**
+
+![Searching SkyBlock items by name](docs/screenshots/item-search.png)
+
 ## Download and installation
 
 1. Download the latest `skyblock-shortcuts-<version>.jar` from [Releases](https://github.com/milkcandy0119/inventory-button/releases). Do not use the `-sources.jar` file.
