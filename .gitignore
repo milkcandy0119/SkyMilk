@@ -4,6 +4,15 @@ run/
 out/
 .idea/
 *.iml
+/AGENTS.md
+/.agents/
+/.codex/
+/.claude/
+/.cursor/
+/CLAUDE.md
+/GEMINI.md
+/.cursorrules
+/.github/copilot-instructions.md
 temurin-*-jdk.zip
 jdk-*/
 /publication-history/
