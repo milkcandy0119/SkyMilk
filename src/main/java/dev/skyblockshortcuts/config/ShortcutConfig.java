@@ -18,6 +18,20 @@ public final class ShortcutConfig {
     private static ShortcutConfig instance = new ShortcutConfig();
 
     public List<ShortcutEntry> shortcuts = new ArrayList<>();
+    public enum TooltipMode { BOTH, NAME, COMMAND }
+    public TooltipMode tooltipMode = TooltipMode.BOTH;
+
+    public TooltipMode tooltipMode() {
+        return tooltipMode == null ? TooltipMode.BOTH : tooltipMode;
+    }
+
+    public void cycleTooltipMode() {
+        tooltipMode = switch (tooltipMode()) {
+            case BOTH -> TooltipMode.NAME;
+            case NAME -> TooltipMode.COMMAND;
+            case COMMAND -> TooltipMode.BOTH;
+        };
+    }
 
     public static ShortcutConfig get() {
         return instance;

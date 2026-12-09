@@ -31,7 +31,22 @@ public final class ShortcutIconButton extends AbstractWidget {
         this.entry = entry;
         this.slot = slot;
         this.parent = parent;
-        setTooltip(Tooltip.create(Component.literal(entry == null ? "Left click to add" : entry.name + (SkyBlockShortcutsClient.editing ? " - click: edit, drag: move, right: delete" : "\n" + entry.action))));
+        refreshTooltip();
+    }
+
+    public void refreshTooltip() {
+        if (entry == null) {
+            setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.empty")));
+            return;
+        }
+        String name = entry.name == null ? "" : entry.name;
+        String action = entry.action == null ? "" : entry.action;
+        String text = switch (ShortcutConfig.get().tooltipMode()) {
+            case NAME -> name;
+            case COMMAND -> action;
+            case BOTH -> name.isBlank() ? action : action.isBlank() ? name : name + "\n" + action;
+        };
+        setTooltip(text.isBlank() ? null : Tooltip.create(Component.literal(text)));
     }
 
     @Override

@@ -1,5 +1,13 @@
 {
   "key.skyblockshortcuts.open_editor": "開啟 SkyBlock 指令快捷設定",
-  "key.category.skyblockshortcuts.main": "SkyBlock 指令快捷"
+  "key.category.skyblockshortcuts.main": "SkyBlock 指令快捷",
+  "skyblockshortcuts.button.edit": "編輯",
+  "skyblockshortcuts.button.done": "完成",
+  "skyblockshortcuts.mode.both": "全部",
+  "skyblockshortcuts.mode.name": "名稱",
+  "skyblockshortcuts.mode.command": "指令",
+  "skyblockshortcuts.tooltip.mode": "快捷提示：%s\n點擊切換",
+  "skyblockshortcuts.tooltip.edit": "編輯快捷按鈕",
+  "skyblockshortcuts.tooltip.empty": "左鍵新增快捷按鈕"
 }
 

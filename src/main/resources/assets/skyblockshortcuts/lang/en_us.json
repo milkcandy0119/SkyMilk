@@ -1,5 +1,13 @@
 {
   "key.skyblockshortcuts.open_editor": "Open SkyBlock Shortcuts",
-  "key.category.skyblockshortcuts.main": "SkyBlock Shortcuts"
+  "key.category.skyblockshortcuts.main": "SkyBlock Shortcuts",
+  "skyblockshortcuts.button.edit": "Edit",
+  "skyblockshortcuts.button.done": "Done",
+  "skyblockshortcuts.mode.both": "Both",
+  "skyblockshortcuts.mode.name": "Name",
+  "skyblockshortcuts.mode.command": "Command",
+  "skyblockshortcuts.tooltip.mode": "Shortcut tooltip: %s\nClick to change",
+  "skyblockshortcuts.tooltip.edit": "Edit shortcuts",
+  "skyblockshortcuts.tooltip.empty": "Left-click to add a shortcut"
 }
 

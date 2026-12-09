@@ -5,6 +5,7 @@ import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.config.ShortcutEntry;
 import dev.skyblockshortcuts.ui.ShortcutIconButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -34,7 +35,22 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
                 addRenderableWidget(new ShortcutIconButton(x, y, index, entry, (InventoryScreen)(Object)this));
             }
         }
-        addRenderableWidget(Button.builder(Component.literal(SkyBlockShortcutsClient.editing ? "Done" : "⚙"), button -> SkyBlockShortcutsClient.openEditor())
+        addRenderableWidget(Button.builder(Component.translatable(SkyBlockShortcutsClient.editing ? "skyblockshortcuts.button.done" : "skyblockshortcuts.button.edit"), button -> SkyBlockShortcutsClient.openEditor())
+                .tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.edit")))
                 .bounds(leftPos - 46, topPos + 178, 42, 20).build());
+        addRenderableWidget(Button.builder(tooltipModeLabel(), button -> {
+            ShortcutConfig.get().cycleTooltipMode();
+            ShortcutConfig.save();
+            button.setMessage(tooltipModeLabel());
+            button.setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())));
+            for (var child : children()) {
+                if (child instanceof ShortcutIconButton shortcut) shortcut.refreshTooltip();
+            }
+        }).tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())))
+                .bounds(leftPos + imageWidth + 2, topPos + 178, 56, 20).build());
+    }
+
+    private static Component tooltipModeLabel() {
+        return Component.translatable("skyblockshortcuts.mode." + ShortcutConfig.get().tooltipMode().name().toLowerCase(java.util.Locale.ROOT));
     }
 }
