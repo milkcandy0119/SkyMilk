@@ -1,5 +1,7 @@
 # Inventory Button — SkyBlock Shortcuts
 
+[English](README_EN.md) | 繁體中文
+
 Minecraft Java Edition 26.3 的 Fabric 客戶端模組，在背包旁新增可自訂的指令快捷按鈕。
 
 ## 下載與安裝
