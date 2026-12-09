@@ -115,7 +115,6 @@ public final class ShortcutEditorScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        extractBackground(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, title, width / 2, 24, 0xFFFFFF);
         int count = ShortcutConfig.get().shortcuts.size();
         graphics.centeredText(font, "Shortcut " + (count == 0 ? 0 : selected + 1) + " / " + count, width / 2, 46, 0xA0A0A0);
