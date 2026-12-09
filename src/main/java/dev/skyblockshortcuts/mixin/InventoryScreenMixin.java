@@ -25,14 +25,16 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 
     @Inject(method = "init", at = @At("TAIL"))
     private void skyblockshortcuts$addShortcutButtons(CallbackInfo ci) {
-        int x = leftPos - 24;
-        int y = topPos;
-        int maxButtons = Math.min(8, ShortcutConfig.get().shortcuts.size());
-        for (int index = 0; index < maxButtons; index++) {
-            ShortcutEntry entry = ShortcutConfig.get().shortcuts.get(index);
-            addRenderableWidget(new ShortcutIconButton(x, y + index * 22, entry));
+        for (int index = 0; index < 32; index++) {
+            int column = index / 8;
+            int x = column < 2 ? leftPos - 22 * (column + 1) : leftPos + imageWidth + 2 + 22 * (column - 2);
+            int y = topPos + (index % 8) * 22;
+            ShortcutEntry entry = ShortcutConfig.get().at(index);
+            if (entry != null || SkyBlockShortcutsClient.editing) {
+                addRenderableWidget(new ShortcutIconButton(x, y, index, entry, (InventoryScreen)(Object)this));
+            }
         }
-        addRenderableWidget(Button.builder(Component.literal("⚙"), button -> SkyBlockShortcutsClient.openEditor())
-                .bounds(x, y + maxButtons * 22 + 2, 20, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(SkyBlockShortcutsClient.editing ? "Done" : "⚙"), button -> SkyBlockShortcutsClient.openEditor())
+                .bounds(leftPos - 46, topPos + 178, 42, 20).build());
     }
 }

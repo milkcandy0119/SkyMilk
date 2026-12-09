@@ -1,7 +1,7 @@
 package dev.skyblockshortcuts;
 
 import dev.skyblockshortcuts.config.ShortcutConfig;
-import dev.skyblockshortcuts.ui.ShortcutEditorScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -17,6 +17,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
     public static final String MOD_ID = "skyblockshortcuts";
     public static final Logger LOGGER = Logger.getLogger("SkyBlock Shortcuts");
     private static KeyMapping openEditor;
+    public static boolean editing;
 
     @Override
     public void onInitializeClient() {
@@ -30,14 +31,17 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openEditor.consumeClick()) {
-                client.gui.setScreen(new ShortcutEditorScreen(client.gui.screen()));
+                openEditor();
             }
         });
     }
 
     public static void openEditor() {
         Minecraft client = Minecraft.getInstance();
-        client.gui.setScreen(new ShortcutEditorScreen(client.gui.screen()));
+        if (client.gui.screen() instanceof InventoryScreen screen) {
+            editing = !editing;
+            client.gui.setScreen(screen);
+        }
     }
 
     public static Component title() {

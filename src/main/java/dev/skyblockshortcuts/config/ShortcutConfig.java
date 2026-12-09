@@ -23,6 +23,15 @@ public final class ShortcutConfig {
         return instance;
     }
 
+    public ShortcutEntry at(int slot) {
+        return slot < shortcuts.size() ? shortcuts.get(slot) : null;
+    }
+
+    public void set(int slot, ShortcutEntry entry) {
+        while (shortcuts.size() <= slot) shortcuts.add(null);
+        shortcuts.set(slot, entry);
+    }
+
     public static void load() {
         if (!Files.exists(PATH)) {
             instance.shortcuts.add(new ShortcutEntry("Hub", "minecraft:ender_pearl", "/warp hub"));
