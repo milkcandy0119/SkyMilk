@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Reads the selected pet only from the server-provided Pets menu; never sends commands. */
 public final class PetHud {
@@ -20,6 +21,7 @@ public final class PetHud {
     private static Snapshot current;
     private static Object previousLevel;
     private static long lastReadAt;
+    private static final Pattern SUMMON = Pattern.compile("^(?:You summoned your |Autopet equipped your )(\\[Lvl \\d+\\] .+?)!(?: VIEW RULE)?$");
     private record Snapshot(ItemStack icon, Component name, String item, String progress, String amount) {}
     private PetHud() {}
 
@@ -32,8 +34,15 @@ public final class PetHud {
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            String text = message.getString().toLowerCase(Locale.ROOT);
-            if (!overlay && (text.contains("autopet") || text.contains("you summoned your") || text.contains("you despawned your"))) current = null;
+            if (overlay || !isHypixel(Minecraft.getInstance())) return;
+            String text = message.getString().trim();
+            var summon = SUMMON.matcher(text);
+            if (summon.matches()) {
+                String name = summon.group(1);
+                // A matching name does not prove this is the same pet or item.
+                current = new Snapshot(new ItemStack(Items.PLAYER_HEAD), Component.literal(name), null, null, null);
+                lastReadAt = System.currentTimeMillis();
+            } else if (text.startsWith("You despawned your ")) current = null;
         });
     }
 
@@ -48,7 +57,7 @@ public final class PetHud {
         if (client.level != previousLevel) { current = null; previousLevel = client.level; }
         if (!isHypixel(client) || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
         String title = screen.getTitle().getString();
-        if (!title.matches("(?i)^Pets(?: \\(\\d+/\\d+\\))?$")) return;
+        if (!PetMenuParser.isPetsMenu(title)) return;
         for (var slot : screen.getMenu().slots) {
             if (client.player != null && slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();

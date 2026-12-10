@@ -7,7 +7,8 @@
   "authors": ["You"],
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.skyblockshortcuts.SkyBlockShortcutsClient"]
+    "client": ["dev.skyblockshortcuts.SkyBlockShortcutsClient"],
+    "modmenu": ["dev.skyblockshortcuts.ui.ModMenuIntegration"]
   },
   "mixins": ["skyblockshortcuts.mixins.json"],
   "depends": {

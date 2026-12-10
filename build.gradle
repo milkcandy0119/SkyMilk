@@ -12,10 +12,12 @@ base {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://maven.terraformersmc.com/' }
     maven { url = 'https://maven.fabricmc.net/' }
 }
 
 dependencies {
+    compileOnly "com.terraformersmc:modmenu:21.0.2"
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"

@@ -8,8 +8,11 @@ public final class PetMenuParser {
     private static final Pattern PET_NAME = Pattern.compile("^\\[Lvl \\d+\\] .+");
     public record Details(String item, String progress, String amount) {}
     private PetMenuParser() {}
+    public static boolean isPetsMenu(String title) {
+        return title.matches("(?i)^(?:\\(\\d+\\s*/\\s*\\d+\\)\\s*)?Pets(?:\\s*\\(\\d+\\s*/\\s*\\d+\\))?$");
+    }
     public static Details parse(String name, List<String> lore) {
-        if (!PET_NAME.matcher(name).matches() || lore.stream().noneMatch(line -> line.contains("Click to despawn!"))) return null;
+        if (!PET_NAME.matcher(name).matches() || lore.stream().noneMatch(line -> line.contains("Click to despawn!") || line.contains("to despawn!"))) return null;
         String item = null, progress = null, amount = null;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).trim();

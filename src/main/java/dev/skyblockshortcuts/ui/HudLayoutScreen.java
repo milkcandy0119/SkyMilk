@@ -17,11 +17,16 @@ public final class HudLayoutScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width / 2 - 50, height - 26, 100, 20).build());
     }
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (super.mouseClicked(event, twice)) return true;
         int x = PetHud.x(width), y = PetHud.y(height);
         if (event.button() == 0 && event.x() >= x - 2 && event.x() < x + PetHud.WIDTH && event.y() >= y - 2 && event.y() < y + PetHud.HEIGHT) {
             dragging = true; offsetX = (int)event.x() - x; offsetY = (int)event.y() - y; return true;
         }
-        return super.mouseClicked(event, twice);
+        return false;
+    }
+    @Override public void mouseMoved(double x, double y) {
+        if (dragging) PetHud.move((int)x - offsetX, (int)y - offsetY, width, height);
+        super.mouseMoved(x, y);
     }
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (dragging) { PetHud.move((int)event.x() - offsetX, (int)event.y() - offsetY, width, height); return true; }
