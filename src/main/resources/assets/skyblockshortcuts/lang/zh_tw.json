@@ -19,6 +19,16 @@
   "skyblockshortcuts.lock.bound": "格子已綁定；Shift 點擊其中一格即可交換。",
   "skyblockshortcuts.lock.unbound": "格子綁定已解除。",
   "skyblockshortcuts.lock.swap_blocked": "無法交換：請檢查游標、鎖定狀態與裝備相容性。",
-  "skyblockshortcuts.lock.save_failed": "無法儲存物品鎖定設定。"
+  "skyblockshortcuts.lock.save_failed": "無法儲存物品鎖定設定。",
+  "key.skyblockshortcuts.settings": "開啟 Better Inventory 設定",
+  "skyblockshortcuts.settings.title": "Better Inventory 設定",
+  "skyblockshortcuts.settings.pet": "寵物資訊：%s",
+  "skyblockshortcuts.settings.layout": "編輯畫面位置",
+  "skyblockshortcuts.layout.title": "畫面配置",
+  "skyblockshortcuts.layout.help": "拖曳寵物資訊調整位置",
+  "skyblockshortcuts.pet.no_data": "寵物：未知",
+  "skyblockshortcuts.pet.open_menu": "開啟 /pets 更新資料",
+  "skyblockshortcuts.pet.item": "攜帶道具：%s",
+  "skyblockshortcuts.pet.unknown": "升級進度：未知",
+  "skyblockshortcuts.pet.snapshot": "寵物選單快照"
 }
-

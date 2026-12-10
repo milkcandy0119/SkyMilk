@@ -17,6 +17,10 @@ public final class ShortcutConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("skyblock-shortcuts.json");
     private static ShortcutConfig instance = new ShortcutConfig();
 
+    public boolean petHudEnabled = true;
+    public double petHudX = 0.65;
+    public double petHudY = 0.80;
+
     public List<ShortcutEntry> shortcuts = new ArrayList<>();
     public enum TooltipMode { BOTH, NAME, COMMAND }
     public TooltipMode tooltipMode = TooltipMode.BOTH;

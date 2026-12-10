@@ -19,6 +19,16 @@
   "skyblockshortcuts.lock.bound": "Slots linked; Shift-click either slot to swap.",
   "skyblockshortcuts.lock.unbound": "Slot link removed.",
   "skyblockshortcuts.lock.swap_blocked": "Swap blocked: check the cursor, lock status, and equipment compatibility.",
-  "skyblockshortcuts.lock.save_failed": "Could not save item-lock settings."
+  "skyblockshortcuts.lock.save_failed": "Could not save item-lock settings.",
+  "key.skyblockshortcuts.settings": "Open Better Inventory settings",
+  "skyblockshortcuts.settings.title": "Better Inventory Settings",
+  "skyblockshortcuts.settings.pet": "Pet HUD: %s",
+  "skyblockshortcuts.settings.layout": "Edit HUD layout",
+  "skyblockshortcuts.layout.title": "HUD Layout",
+  "skyblockshortcuts.layout.help": "Drag the pet display to move it",
+  "skyblockshortcuts.pet.no_data": "Pet: unknown",
+  "skyblockshortcuts.pet.open_menu": "Open /pets to refresh",
+  "skyblockshortcuts.pet.item": "Item: %s",
+  "skyblockshortcuts.pet.unknown": "Progress: unknown",
+  "skyblockshortcuts.pet.snapshot": "Pets menu snapshot"
 }
-
