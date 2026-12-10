@@ -189,7 +189,7 @@ public final class PetHud {
 
     private static void logMenuDiagnostics(AbstractContainerScreen<?> screen, boolean titleMatched) {
         Minecraft client = Minecraft.getInstance();
-        int examined = 0, withMetadata = 0, selected = 0, withHeld = 0, parsed = 0, selectedWithHeld = 0;
+        int examined = 0, withMetadata = 0, selected = 0, withHeld = 0, parsed = 0, selectedWithHeld = 0, activeWithHeld = 0;
         for (var slot : screen.getMenu().slots) {
             if (client.player != null && slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
@@ -197,7 +197,10 @@ public final class PetHud {
             examined++;
             PetMetadata meta = metadata(stack);
             if (meta.present()) withMetadata++;
-            if (Boolean.TRUE.equals(meta.active())) selected++;
+            if (Boolean.TRUE.equals(meta.active())) {
+                selected++;
+                if (meta.heldItem() != null) activeWithHeld++;
+            }
             if (meta.heldItem() != null) withHeld++;
             var lore = stack.get(DataComponents.LORE);
             List<String> lines = lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList();
@@ -207,7 +210,7 @@ public final class PetHud {
                 if (details.item() != null || meta.heldItem() != null) selectedWithHeld++;
             }
         }
-        org.slf4j.LoggerFactory.getLogger("Better Inventory").info("Pet HUD diagnostic: titleMatched=" + titleMatched + ", entries=" + examined + ", petMetadata=" + withMetadata + ", activeFlags=" + selected + ", heldIds=" + withHeld + ", matchedEntries=" + parsed + ", matchedWithHeld=" + selectedWithHeld + ", tabMatched=" + lastTabMatched);
+        org.slf4j.LoggerFactory.getLogger("Better Inventory").info("Pet HUD diagnostic: titleMatched=" + titleMatched + ", entries=" + examined + ", petMetadata=" + withMetadata + ", activeFlags=" + selected + ", heldIds=" + withHeld + ", activeWithHeld=" + activeWithHeld + ", matchedEntries=" + parsed + ", matchedWithHeld=" + selectedWithHeld + ", tabMatched=" + lastTabMatched);
     }
 
     private static void readTab(Minecraft client) {

@@ -32,6 +32,6 @@ public final class PetSelectionIndex<T> {
     public T unique(String type) { return byId(uniqueId(type), type); }
     private static String normalize(String value) {
         if (value == null) return "";
-        return PetMenuParser.identity(value).replaceFirst("^\\[lvl \\d+\\]\\s*", "").replace('_', ' ').replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT);
+        return PetMenuParser.identity(value).replaceFirst("^\\[lvl \\d+\\]\\s*", "").replaceFirst("^(?:\\[[^\\]]{1,24}\\]\\s*)+", "").replace('_', ' ').replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT);
     }
 }
