@@ -1,6 +1,12 @@
 package dev.skyblockshortcuts.hud;
 
 import dev.skyblockshortcuts.config.ShortcutConfig;
+import com.google.gson.JsonParser;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.level.GameType;
+import java.util.Comparator;
+import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -15,14 +21,15 @@ import net.minecraft.world.item.Items;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** Reads the selected pet only from the server-provided Pets menu; never sends commands. */
+/** Uses server-provided pet menu, tab list and chat data without sending commands. */
 public final class PetHud {
     public static final int WIDTH = 180, HEIGHT = 52;
     private static Snapshot current;
     private static Object previousLevel;
     private static long lastReadAt;
+    private static long lastTabReadAt;
     private static final Pattern SUMMON = Pattern.compile("^(?:You summoned your |Autopet equipped your )(\\[Lvl \\d+\\] .+?)!(?: VIEW RULE)?$");
-    private record Snapshot(ItemStack icon, Component name, String item, String progress, String amount) {}
+    private record Snapshot(ItemStack icon, Component name, String item, String progress, String amount, boolean live) {}
     private PetHud() {}
 
     public static void register() {
@@ -35,14 +42,22 @@ public final class PetHud {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !isHypixel(Minecraft.getInstance())) return;
-            String text = message.getString().trim();
+            String text = PetMenuParser.plain(message.getString()).trim();
             var summon = SUMMON.matcher(text);
             if (summon.matches()) {
                 String name = summon.group(1);
                 // A matching name does not prove this is the same pet or item.
-                current = new Snapshot(new ItemStack(Items.PLAYER_HEAD), Component.literal(name), null, null, null);
+                current = new Snapshot(new ItemStack(Items.PLAYER_HEAD), Component.literal(name), null, null, null, false);
                 lastReadAt = System.currentTimeMillis();
             } else if (text.startsWith("You despawned your ")) current = null;
+            else if (current != null && text.startsWith("Your pet is now holding ") && text.endsWith(".")) {
+                current = new Snapshot(current.icon(), current.name(), text.substring("Your pet is now holding ".length(), text.length() - 1), current.progress(), current.amount(), current.live());
+            } else if (current != null && text.matches("Your .+ leveled up to level \\d+!")) {
+                var match = Pattern.compile("^Your (.+) leveled up to level (\\d+)!$").matcher(text);
+                if (match.matches() && PetMenuParser.plain(current.name().getString()).replaceFirst("^\\[Lvl \\d+\\] ", "").equalsIgnoreCase(match.group(1))) {
+                    current = new Snapshot(current.icon(), Component.literal("[Lvl " + match.group(2) + "] " + match.group(1)), current.item(), null, null, false);
+                }
+            }
         });
     }
 
@@ -55,21 +70,57 @@ public final class PetHud {
 
     public static void tick(Minecraft client) {
         if (client.level != previousLevel) { current = null; previousLevel = client.level; }
-        if (!isHypixel(client) || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
+        if (!isHypixel(client)) return;
+        if (System.currentTimeMillis() - lastTabReadAt >= 1000) { lastTabReadAt = System.currentTimeMillis(); readTab(client); }
+        if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
         String title = screen.getTitle().getString();
-        if (!PetMenuParser.isPetsMenu(title)) return;
+        if (!PetMenuParser.isPetsMenu(PetMenuParser.plain(title))) return;
         for (var slot : screen.getMenu().slots) {
             if (client.player != null && slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
             var lore = stack.get(DataComponents.LORE);
-            if (lore == null) continue;
-            var details = PetMenuParser.parse(stack.getHoverName().getString(), lore.lines().stream().map(Component::getString).toList());
+            List<String> lines = lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList();
+            Boolean active = activeFlag(stack);
+            var details = PetMenuParser.parse(stack.getHoverName().getString(), lines, active);
             if (details == null) continue;
-            current = new Snapshot(stack.copy(), stack.getHoverName().copy(), details.item(), details.progress(), details.amount());
+            current = new Snapshot(stack.copy(), stack.getHoverName().copy(), details.item(), details.progress(), details.amount(), false);
             lastReadAt = System.currentTimeMillis();
             break;
         }
+    }
+
+    private static Boolean activeFlag(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return null;
+        var tag = data.copyTag();
+        String json = tag.getString("petInfo").orElse(tag.getCompoundOrEmpty("ExtraAttributes").getString("petInfo").orElse(""));
+        if (json.isBlank()) return null;
+        try {
+            var object = JsonParser.parseString(json).getAsJsonObject();
+            return object.has("active") && !object.get("active").isJsonNull() ? object.get("active").getAsBoolean() : null;
+        } catch (RuntimeException ignored) { return null; }
+    }
+
+    private static void readTab(Minecraft client) {
+        if (client.getConnection() == null) return;
+        Comparator<PlayerInfo> order = Comparator.comparingInt(PlayerInfo::getTabListOrder).reversed()
+                .thenComparingInt(p -> p.getGameMode() == GameType.SPECTATOR ? 1 : 0)
+                .thenComparing(p -> p.getTeam() == null ? "" : p.getTeam().getName())
+                .thenComparing(p -> p.getProfile().name());
+        List<String> lines = client.getConnection().getListedOnlinePlayers().stream().sorted(order).limit(80).map(p -> {
+            Component name = p.getTabListDisplayName();
+            return (name != null ? name : PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getProfile().name()))).getString();
+        }).toList();
+        var pet = PetTabParser.parse(lines);
+        if (pet == null) return;
+        boolean same = current != null && PetMenuParser.plain(current.name().getString()).equalsIgnoreCase(pet.name());
+        ItemStack icon = same ? current.icon() : new ItemStack(Items.PLAYER_HEAD);
+        Component name = same ? current.name() : Component.literal(pet.name());
+        String item = pet.item() != null ? pet.item() : same ? current.item() : null;
+        String progress = pet.progress() != null ? pet.progress() : same ? current.progress() : null;
+        current = new Snapshot(icon, name, item, progress, same && pet.progress() == null ? current.amount() : null, true);
+        lastReadAt = System.currentTimeMillis();
     }
 
     public static int x(int width) { return Math.max(0, Math.min(width - WIDTH, (int)(ShortcutConfig.get().petHudX * width))); }
@@ -94,6 +145,6 @@ public final class PetHud {
         g.text(mc.font, Component.translatable("skyblockshortcuts.pet.item", pet.item() == null ? "—" : pet.item()), x + 21, y + 10, 0xFFAAAAAA);
         g.text(mc.font, pet.progress() == null ? Component.translatable("skyblockshortcuts.pet.unknown") : Component.literal(pet.progress()), x + 21, y + 20, 0xFFAAAAAA);
         if (pet.amount() != null) g.text(mc.font, pet.amount(), x + 21, y + 30, 0xFFAAAAAA);
-        g.text(mc.font, Component.translatable("skyblockshortcuts.pet.snapshot"), x + 21, y + 40, 0xFF777777);
+        g.text(mc.font, Component.translatable(pet.live() ? "skyblockshortcuts.pet.tab" : "skyblockshortcuts.pet.snapshot"), x + 21, y + 40, 0xFF777777);
     }
 }

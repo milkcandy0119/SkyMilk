@@ -30,5 +30,6 @@
   "skyblockshortcuts.pet.open_menu": "Open /pets to refresh",
   "skyblockshortcuts.pet.item": "Item: %s",
   "skyblockshortcuts.pet.unknown": "Progress: unknown",
-  "skyblockshortcuts.pet.snapshot": "Pets menu snapshot"
+  "skyblockshortcuts.pet.snapshot": "Pets menu snapshot",
+  "skyblockshortcuts.pet.tab": "Tab list"
 }

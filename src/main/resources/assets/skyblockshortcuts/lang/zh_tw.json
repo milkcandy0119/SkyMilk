@@ -30,5 +30,6 @@
   "skyblockshortcuts.pet.open_menu": "開啟 /pets 更新資料",
   "skyblockshortcuts.pet.item": "攜帶道具：%s",
   "skyblockshortcuts.pet.unknown": "升級進度：未知",
-  "skyblockshortcuts.pet.snapshot": "寵物選單快照"
+  "skyblockshortcuts.pet.snapshot": "寵物選單快照",
+  "skyblockshortcuts.pet.tab": "Tab 清單"
 }

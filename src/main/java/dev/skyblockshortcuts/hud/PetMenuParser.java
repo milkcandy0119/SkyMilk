@@ -11,8 +11,13 @@ public final class PetMenuParser {
     public static boolean isPetsMenu(String title) {
         return title.matches("(?i)^(?:\\(\\d+\\s*/\\s*\\d+\\)\\s*)?Pets(?:\\s*\\(\\d+\\s*/\\s*\\d+\\))?$");
     }
-    public static Details parse(String name, List<String> lore) {
-        if (!PET_NAME.matcher(name).matches() || lore.stream().noneMatch(line -> line.contains("Click to despawn!") || line.contains("to despawn!"))) return null;
+    public static String plain(String text) { return text.replaceAll("(?i)§[0-9A-FK-OR]", ""); }
+    public static Details parse(String name, List<String> lore) { return parse(name, lore, null); }
+    public static Details parse(String name, List<String> lore, Boolean active) {
+        name = plain(name).trim();
+        lore = lore.stream().map(PetMenuParser::plain).toList();
+        if (!PET_NAME.matcher(name).matches()) return null;
+        if (active != null ? !active : lore.stream().noneMatch(line -> line.contains("to despawn!"))) return null;
         String item = null, progress = null, amount = null;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).trim();

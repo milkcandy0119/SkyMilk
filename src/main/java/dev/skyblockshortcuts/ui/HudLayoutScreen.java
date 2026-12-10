@@ -33,11 +33,12 @@ public final class HudLayoutScreen extends Screen {
         return super.mouseDragged(event, dx, dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if (dragging && event.button() == 0) { dragging = false; ShortcutConfig.save(); return true; }
+        if (dragging && event.button() == 0) { PetHud.move((int)event.x() - offsetX, (int)event.y() - offsetY, width, height); dragging = false; ShortcutConfig.save(); return true; }
         return super.mouseReleased(event);
     }
     @Override public void onClose() { ShortcutConfig.save(); minecraft.gui.setScreen(parent); }
     @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
+        if (dragging) PetHud.move(x - offsetX, y - offsetY, width, height);
         g.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
         g.centeredText(font, Component.translatable("skyblockshortcuts.layout.help"), width / 2, 24, 0xFFCCCCCC);
         super.extractRenderState(g, x, y, delta);
