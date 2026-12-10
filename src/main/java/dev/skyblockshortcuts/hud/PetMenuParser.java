@@ -27,6 +27,10 @@ public final class PetMenuParser {
         if (!PET_NAME.matcher(name).matches()) return null;
         boolean selectedInLore = lore.stream().anyMatch(line -> line.contains("to despawn!"));
         if (!Boolean.TRUE.equals(active) && !selectedInLore) return null;
+        return details(lore);
+    }
+    public static Details details(List<String> lore) {
+        lore = lore.stream().map(PetMenuParser::plain).toList();
         String item = null, progress = null, amount = null;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).trim();

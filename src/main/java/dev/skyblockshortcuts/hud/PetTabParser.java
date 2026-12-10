@@ -18,7 +18,6 @@ public final class PetTabParser {
             String line = PetMenuParser.plain(lines.get(i)).trim();
             if (line.isEmpty() || line.endsWith(":")) break;
             if (PET.matcher(line).matches()) { name = line; continue; }
-            if (name == null) continue;
             var xp = XP.matcher(line);
             if (xp.matches()) { progress = xp.group(1); continue; }
             if (line.equalsIgnoreCase("MAX LEVEL")) { progress = "MAX LEVEL"; continue; }
