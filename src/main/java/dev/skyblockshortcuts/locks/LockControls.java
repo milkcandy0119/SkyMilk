@@ -2,6 +2,7 @@ package dev.skyblockshortcuts.locks;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.skyblockshortcuts.mixin.ContainerScreenAccessor;
+import dev.skyblockshortcuts.config.ShortcutConfig;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -25,7 +26,7 @@ public final class LockControls {
             if (!(screen instanceof AbstractContainerScreen<?> container)) return;
             var interaction = new ScreenInteraction(container);
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-                if (!lockKey.matches(event) || s.isInputCaptured()) return true;
+                if ((!ShortcutConfig.get().slotLockEnabled && !ShortcutConfig.get().slotSwapEnabled) || !lockKey.matches(event) || s.isInputCaptured()) return true;
                 if (interaction.started < 0) {
                     Slot hovered = interaction.slotAtMouse();
                     interaction.started = ItemLocks.playerSlot(hovered);

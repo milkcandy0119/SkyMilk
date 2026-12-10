@@ -18,6 +18,10 @@ public final class ShortcutConfig {
     private static ShortcutConfig instance = new ShortcutConfig();
 
     public boolean petHudEnabled = true;
+    public boolean shortcutsEnabled = true;
+    public boolean slotLockEnabled = true;
+    public boolean slotSwapEnabled = true;
+    public double petHudScale = 1.0;
     public double petHudX = 0.65;
     public double petHudY = 0.80;
 

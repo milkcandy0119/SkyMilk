@@ -25,7 +25,7 @@
   "skyblockshortcuts.settings.pet": "Pet HUD: %s",
   "skyblockshortcuts.settings.layout": "Edit HUD layout",
   "skyblockshortcuts.layout.title": "HUD Layout",
-  "skyblockshortcuts.layout.help": "Drag the pet display to move it",
+  "skyblockshortcuts.layout.help": "Drag to move; scroll over the display to resize",
   "skyblockshortcuts.pet.no_data": "Pet: unknown",
   "skyblockshortcuts.pet.open_menu": "Open /pets to refresh",
   "skyblockshortcuts.pet.item": "Item: %s",
@@ -33,5 +33,8 @@
   "skyblockshortcuts.pet.snapshot": "Pets menu snapshot",
   "skyblockshortcuts.pet.tab": "Tab list",
   "skyblockshortcuts.pet.none": "None",
-  "skyblockshortcuts.pet.item_unknown": "Unknown"
+  "skyblockshortcuts.pet.item_unknown": "Unknown",
+  "skyblockshortcuts.settings.shortcuts": "Inventory shortcuts: %s",
+  "skyblockshortcuts.settings.lock": "Slot lock: %s",
+  "skyblockshortcuts.settings.swap": "Slot swap: %s"
 }

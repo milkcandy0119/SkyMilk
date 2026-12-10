@@ -25,7 +25,7 @@
   "skyblockshortcuts.settings.pet": "寵物資訊：%s",
   "skyblockshortcuts.settings.layout": "編輯畫面位置",
   "skyblockshortcuts.layout.title": "畫面配置",
-  "skyblockshortcuts.layout.help": "拖曳寵物資訊調整位置",
+  "skyblockshortcuts.layout.help": "拖曳移動；游標放在顯示上滾動縮放",
   "skyblockshortcuts.pet.no_data": "寵物：未知",
   "skyblockshortcuts.pet.open_menu": "開啟 /pets 更新資料",
   "skyblockshortcuts.pet.item": "攜帶道具：%s",
@@ -33,5 +33,8 @@
   "skyblockshortcuts.pet.snapshot": "寵物選單快照",
   "skyblockshortcuts.pet.tab": "Tab 清單",
   "skyblockshortcuts.pet.none": "無",
-  "skyblockshortcuts.pet.item_unknown": "未知"
+  "skyblockshortcuts.pet.item_unknown": "未知",
+  "skyblockshortcuts.settings.shortcuts": "背包快捷按鈕：%s",
+  "skyblockshortcuts.settings.lock": "物品格鎖定：%s",
+  "skyblockshortcuts.settings.swap": "物品格交換：%s"
 }

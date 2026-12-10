@@ -26,6 +26,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 
     @Inject(method = "init", at = @At("TAIL"))
     private void skyblockshortcuts$addShortcutButtons(CallbackInfo ci) {
+        if (!ShortcutConfig.get().shortcutsEnabled) return;
         for (int index = 0; index < 32; index++) {
             int column = index / 8;
             int x = column < 2 ? leftPos - 22 * (column + 1) : leftPos + imageWidth + 2 + 22 * (column - 2);

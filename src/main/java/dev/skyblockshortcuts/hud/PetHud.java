@@ -2,6 +2,7 @@ package dev.skyblockshortcuts.hud;
 
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.SkyBlockItemCatalog;
+import dev.skyblockshortcuts.ui.HudLayoutScreen;
 import com.google.gson.JsonParser;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.scores.PlayerTeam;
@@ -38,7 +39,7 @@ public final class PetHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("skyblockshortcuts", "pet_hud"), (graphics, tick) -> {
             Minecraft client = Minecraft.getInstance();
-            if (client.player != null && client.level != null && client.gui.screen() == null && ShortcutConfig.get().petHudEnabled && isHypixel(client)) {
+            if (client.player != null && client.level != null && !(client.gui.screen() instanceof HudLayoutScreen) && ShortcutConfig.get().petHudEnabled && isHypixel(client)) {
                 draw(graphics, x(graphics.guiWidth()), y(graphics.guiHeight()), false);
             }
         });
@@ -108,7 +109,8 @@ public final class PetHud {
         try {
             var object = JsonParser.parseString(json).getAsJsonObject();
             Boolean active = object.has("active") && !object.get("active").isJsonNull() ? object.get("active").getAsBoolean() : null;
-            String held = object.has("heldItem") && !object.get("heldItem").isJsonNull() ? object.get("heldItem").getAsString() : null;
+            var heldElement = object.has("heldItem") ? object.get("heldItem") : object.get("held_item");
+            String held = heldElement != null && !heldElement.isJsonNull() ? heldElement.getAsString() : null;
             return new PetMetadata(active, held, true);
         } catch (RuntimeException ignored) { return new PetMetadata(null, null, false); }
     }
@@ -138,14 +140,32 @@ public final class PetHud {
         lastReadAt = System.currentTimeMillis();
     }
 
-    public static int x(int width) { return Math.max(0, Math.min(width - WIDTH, (int)(ShortcutConfig.get().petHudX * width))); }
-    public static int y(int height) { return Math.max(0, Math.min(height - HEIGHT, (int)(ShortcutConfig.get().petHudY * height))); }
+    public static double scale() {
+        double value = ShortcutConfig.get().petHudScale;
+        return Double.isFinite(value) ? Math.max(0.5, Math.min(2.5, value)) : 1.0;
+    }
+    public static int scaledWidth() { return (int)Math.ceil(WIDTH * scale()); }
+    public static int scaledHeight() { return (int)Math.ceil(HEIGHT * scale()); }
+    public static int x(int width) { return Math.max(0, Math.min(width - scaledWidth(), (int)(ShortcutConfig.get().petHudX * width))); }
+    public static int y(int height) { return Math.max(0, Math.min(height - scaledHeight(), (int)(ShortcutConfig.get().petHudY * height))); }
     public static void move(int x, int y, int width, int height) {
-        ShortcutConfig.get().petHudX = Math.max(0, Math.min(Math.max(0, width - WIDTH), x)) / (double)Math.max(1, width);
-        ShortcutConfig.get().petHudY = Math.max(0, Math.min(Math.max(0, height - HEIGHT), y)) / (double)Math.max(1, height);
+        ShortcutConfig.get().petHudX = Math.max(0, Math.min(Math.max(0, width - scaledWidth()), x)) / (double)Math.max(1, width);
+        ShortcutConfig.get().petHudY = Math.max(0, Math.min(Math.max(0, height - scaledHeight()), y)) / (double)Math.max(1, height);
+    }
+    public static void resize(double step, int mouseX, int mouseY, int width, int height) {
+        double oldScale = scale();
+        int oldX = x(width), oldY = y(height);
+        double next = Math.max(0.5, Math.min(2.5, Math.round((oldScale + step * 0.1) * 10.0) / 10.0));
+        ShortcutConfig.get().petHudScale = next;
+        double factor = next / oldScale;
+        move((int)Math.round(mouseX - (mouseX - oldX) * factor), (int)Math.round(mouseY - (mouseY - oldY) * factor), width, height);
     }
     public static void draw(GuiGraphicsExtractor g, int x, int y, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale((float)scale());
+        x = 0; y = 0;
         Snapshot pet = current;
         if (pet != null && System.currentTimeMillis() - lastReadAt > 300_000) { current = null; pet = null; }
         if (preview) { g.fill(x - 2, y - 2, x + WIDTH, y + HEIGHT, 0x88000000); g.outline(x - 2, y - 2, WIDTH + 2, HEIGHT + 2, 0xFFFFFFFF); }
@@ -153,6 +173,7 @@ public final class PetHud {
             g.item(new ItemStack(Items.PLAYER_HEAD), x, y + 2);
             g.text(mc.font, Component.translatable("skyblockshortcuts.pet.no_data"), x + 21, y, 0xFFFFFFFF);
             g.text(mc.font, Component.translatable("skyblockshortcuts.pet.open_menu"), x + 21, y + 10, 0xFFAAAAAA);
+            g.pose().popMatrix();
             return;
         }
         g.item(pet.icon(), x, y + 2);
@@ -161,5 +182,6 @@ public final class PetHud {
         g.text(mc.font, pet.progress() == null ? Component.translatable("skyblockshortcuts.pet.unknown") : Component.literal(pet.progress()), x + 21, y + 20, 0xFFAAAAAA);
         if (pet.amount() != null) g.text(mc.font, pet.amount(), x + 21, y + 30, 0xFFAAAAAA);
         g.text(mc.font, Component.translatable(pet.live() ? "skyblockshortcuts.pet.tab" : "skyblockshortcuts.pet.snapshot"), x + 21, y + 40, 0xFF777777);
+        g.pose().popMatrix();
     }
 }

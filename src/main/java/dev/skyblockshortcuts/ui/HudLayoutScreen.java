@@ -20,7 +20,7 @@ public final class HudLayoutScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
         if (super.mouseClicked(event, twice)) return true;
         int x = PetHud.x(width), y = PetHud.y(height);
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= x - 2 && event.x() < x + PetHud.WIDTH && event.y() >= y - 2 && event.y() < y + PetHud.HEIGHT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= x - 2 && event.x() < x + PetHud.scaledWidth() && event.y() >= y - 2 && event.y() < y + PetHud.scaledHeight()) {
             dragging = true; offsetX = (int)event.x() - x; offsetY = (int)event.y() - y; return true;
         }
         return false;
@@ -36,6 +36,16 @@ public final class HudLayoutScreen extends Screen {
     @Override public boolean mouseReleased(MouseButtonEvent event) {
         if (dragging && event.button() == InputConstants.MOUSE_BUTTON_LEFT) { PetHud.move((int)event.x() - offsetX, (int)event.y() - offsetY, width, height); dragging = false; ShortcutConfig.save(); return true; }
         return super.mouseReleased(event);
+    }
+    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        int left = PetHud.x(width), top = PetHud.y(height);
+        if (vertical != 0 && x >= left - 2 && x < left + PetHud.scaledWidth() && y >= top - 2 && y < top + PetHud.scaledHeight()) {
+            PetHud.resize(Math.signum(vertical), (int)x, (int)y, width, height);
+            if (dragging) { offsetX = (int)x - PetHud.x(width); offsetY = (int)y - PetHud.y(height); }
+            ShortcutConfig.save();
+            return true;
+        }
+        return super.mouseScrolled(x, y, horizontal, vertical);
     }
     @Override public void onClose() { ShortcutConfig.save(); minecraft.gui.setScreen(parent); }
     @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {

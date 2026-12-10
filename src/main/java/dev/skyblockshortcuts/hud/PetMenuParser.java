@@ -17,11 +17,17 @@ public final class PetMenuParser {
         name = plain(name).trim();
         lore = lore.stream().map(PetMenuParser::plain).toList();
         if (!PET_NAME.matcher(name).matches()) return null;
-        if (active != null ? !active : lore.stream().noneMatch(line -> line.contains("to despawn!"))) return null;
+        boolean selectedInLore = lore.stream().anyMatch(line -> line.contains("to despawn!"));
+        if (!Boolean.TRUE.equals(active) && !selectedInLore) return null;
         String item = null, progress = null, amount = null;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).trim();
-            if (line.startsWith("Held Item: ")) item = line.substring("Held Item: ".length());
+            int heldAt = line.indexOf("Held Item:");
+            if (heldAt >= 0) {
+                String value = line.substring(heldAt + "Held Item:".length()).trim();
+                value = value.replaceFirst("[\\s\\-–—]+$", "").trim();
+                if (!value.isEmpty()) item = value;
+            }
             if (line.startsWith("Progress to Level ")) {
                 progress = line;
                 if (i + 1 < lore.size()) {
