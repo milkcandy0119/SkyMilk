@@ -3,6 +3,7 @@
   "id": "skyblockshortcuts",
   "version": "${version}",
   "name": "skymilk",
+  "icon": "assets/skyblockshortcuts/icon.png",
   "description": "Customizable inventory shortcuts, slot controls, and pet HUD for Hypixel SkyBlock.",
   "authors": ["You"],
   "environment": "client",

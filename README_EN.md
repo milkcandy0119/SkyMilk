@@ -1,5 +1,7 @@
 # skymilk
 
+<img src="docs/cover.gif" alt="skymilk animated cover" width="240">
+
 English | [繁體中文](README.md)
 
 ## Features
@@ -47,6 +49,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 ![Searching SkyBlock items by name](docs/screenshots/item-search.png)
 
 ## Version history
+
+- **1.7.2** — Added an animated cover and an in-game mod icon.
 
 - **1.7.1** — Renamed the mod to skymilk while retaining existing settings.
 

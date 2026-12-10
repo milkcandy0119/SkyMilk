@@ -1,5 +1,7 @@
 # skymilk
 
+<img src="docs/cover.gif" alt="skymilk 動態封面" width="240">
+
 [English](README_EN.md) | 繁體中文
 
 ## 功能
@@ -47,6 +49,8 @@
 ![依名稱搜尋 SkyBlock 物品](docs/screenshots/item-search.png)
 
 ## 更新紀錄
+
+- **1.7.2** — 新增動態封面及遊戲內模組圖示。
 
 - **1.7.1** — 將模組更名為 skymilk，保留原有設定。
 
