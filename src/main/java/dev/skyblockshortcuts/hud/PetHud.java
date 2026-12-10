@@ -89,9 +89,12 @@ public final class PetHud {
                 Snapshot known = PETS.byId(selectedId, name);
                 activePetId = selectedId;
                 awaitTabUntil = System.currentTimeMillis() + 2000;
+                Component displayName = PetNameStyle.slice(message, name);
+                if (!PetNameStyle.hasColor(displayName) && known != null && PetNameStyle.hasColor(known.name())) displayName = known.name();
+                if (!PetNameStyle.hasColor(displayName)) displayName = displayName.copy().withStyle(net.minecraft.ChatFormatting.GRAY);
                 current = known == null
-                        ? new Snapshot(new ItemStack(Items.PLAYER_HEAD), Component.literal(name), null, null, null, false)
-                        : new Snapshot(known.icon(), Component.literal(name), known.item(), known.progress(), known.amount(), false);
+                        ? new Snapshot(new ItemStack(Items.PLAYER_HEAD), displayName, null, null, null, false)
+                        : new Snapshot(known.icon(), displayName, known.item(), known.progress(), known.amount(), false);
                 pendingId = null;
                 lastReadAt = System.currentTimeMillis();
             } else if (text.startsWith("You despawned your ")) { current = null; activePetId = null; }
@@ -101,7 +104,9 @@ public final class PetHud {
             } else if (current != null && text.matches("Your .+ leveled up to level \\d+!")) {
                 var match = Pattern.compile("^Your (.+) leveled up to level (\\d+)!$").matcher(text);
                 if (match.matches() && PetMenuParser.plain(current.name().getString()).replaceFirst("^\\[Lvl \\d+\\] ", "").equalsIgnoreCase(match.group(1))) {
-                    current = new Snapshot(current.icon(), Component.literal("[Lvl " + match.group(2) + "] " + match.group(1)), current.item(), null, null, false);
+                    Component displayName = Component.literal("[Lvl " + match.group(2) + "] ").withStyle(net.minecraft.ChatFormatting.GRAY)
+                            .append(PetNameStyle.slice(message, match.group(1)));
+                    current = new Snapshot(current.icon(), displayName, current.item(), null, null, false);
                 }
             }
         });
@@ -219,10 +224,11 @@ public final class PetHud {
                 .thenComparingInt(p -> p.getGameMode() == GameType.SPECTATOR ? 1 : 0)
                 .thenComparing(p -> p.getTeam() == null ? "" : p.getTeam().getName())
                 .thenComparing(p -> p.getProfile().name());
-        List<String> lines = client.getConnection().getListedOnlinePlayers().stream().sorted(order).limit(80).map(p -> {
+        List<Component> components = client.getConnection().getListedOnlinePlayers().stream().sorted(order).limit(80).map(p -> {
             Component name = p.getTabListDisplayName();
-            return (name != null ? name : PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getProfile().name()))).getString();
+            return name != null ? name : PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getProfile().name()));
         }).toList();
+        List<String> lines = components.stream().map(Component::getString).toList();
         for (String line : lines) {
             String clean = PetMenuParser.plain(line).trim();
             if (!clean.startsWith("Profile: ")) continue;
@@ -244,7 +250,14 @@ public final class PetHud {
             ItemStack portrait = PetIconCatalog.resolve(pet.name());
             icon = portrait.isEmpty() ? new ItemStack(Items.PLAYER_HEAD) : portrait;
         }
-        Component name = same ? current.name() : Component.literal(pet.name());
+        Component tabName = components.stream()
+                .filter(c -> PetMenuParser.samePet(c.getString().trim(), pet.name()))
+                .findFirst().map(PetNameStyle::trimmed).orElse(null);
+        Component name;
+        if (PetNameStyle.hasColor(tabName)) name = tabName;
+        else if (same && PetNameStyle.hasColor(current.name())) name = current.name();
+        else if (cached != null && PetNameStyle.hasColor(cached.name())) name = cached.name();
+        else name = Component.literal(pet.name()).withStyle(net.minecraft.ChatFormatting.GRAY);
         String item = pet.item();
         if (item == null || item.equalsIgnoreCase("Unknown")) item = same && current.item() != null ? current.item() : cached != null ? cached.item() : null;
         String progress = pet.progress() != null ? pet.progress() : same ? current.progress() : cached != null ? cached.progress() : null;

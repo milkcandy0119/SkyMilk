@@ -48,7 +48,7 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
-- **1.7.0 development** — Added feature switches, a Mod Menu entry, a draggable and scroll-scalable HUD layout and a pet display. Hypixel testing is pending.
+- **1.7.0 development** — Added feature switches, a Mod Menu entry, a draggable and scroll-scalable HUD layout and a pet display; preserved pet name colors. Hypixel testing is pending.
 
 - **1.6.1** — Fixed shift-click quick moves from unlocked slots when other slots are locked.
 - **1.6.0** — Renamed the project to Better Inventory; added slot locking, colored bindings, quick swaps and sounds.
