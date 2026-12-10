@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -139,7 +140,19 @@ public final class ItemLocks {
         Slot slot = slotId >= 0 && slotId < menu.slots.size() ? menu.getSlot(slotId) : null;
         if (isLocked(slot)) return true;
         if (action == ContainerInput.SWAP && isLocked(button)) return true;
-        // Quick move and collect-all can affect slots other than the clicked one.
-        return action == ContainerInput.QUICK_MOVE || action == ContainerInput.PICKUP_ALL;
+        if (action == ContainerInput.QUICK_MOVE && slot != null && slot.hasItem()) {
+            ItemStack moving = slot.getItem();
+            // A quick move can also fill an empty or matching locked slot.
+            for (Slot destination : menu.slots) {
+                if (destination == slot || !isLocked(destination) || !destination.mayPlace(moving)) continue;
+                ItemStack existing = destination.getItem();
+                if (existing.isEmpty() || (ItemStack.isSameItemSameComponents(existing, moving)
+                        && existing.getCount() < Math.min(existing.getMaxStackSize(), destination.getMaxStackSize(moving)))) {
+                    return true;
+                }
+            }
+        }
+        // Collect-all can pull items from locked slots other than the clicked one.
+        return action == ContainerInput.PICKUP_ALL;
     }
 }

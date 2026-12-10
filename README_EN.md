@@ -18,7 +18,7 @@ English | [繁體中文](README.md)
 5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → Better Inventory**.
 6. One bound slot must be in the hotbar; the other can be in the main inventory or a vanilla armor slot. Shift-left-click either linked slot to swap. Both slots must be unlocked, the cursor empty, and the armor slot must accept the item.
 
-This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. While any slot is locked, ordinary shift-click quick moves and double-click collection are blocked. Client-side protection cannot prevent server- or other mod-driven changes.
+This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection remains blocked while any slot is locked. Client-side protection cannot prevent server- or other mod-driven changes.
 
 Locking and movement/drop protection were tested in an isolated single-player world. Slot binding, swapping and other-mod compatibility have not been tested end to end; test with low-value items first. Follow the [Hypixel modification rules](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications) when using mods.
 
@@ -46,6 +46,7 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
+- **1.6.1** — Fixed shift-click quick moves from unlocked slots when other slots are locked.
 - **1.6.0** — Renamed the project to Better Inventory; added slot locking, colored bindings, quick swaps and sounds.
 - **1.5.0** — Added player-head icons using `username:PlayerName`.
 - **1.4.1** — Moved the tooltip mode button and shortened its English label.
