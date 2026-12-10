@@ -1,4 +1,4 @@
-# Better Inventory
+# skymilk
 
 English | [繁體中文](README.md)
 
@@ -13,11 +13,11 @@ English | [繁體中文](README.md)
 ## Usage
 
 1. Install Minecraft: Java Edition 26.3, Fabric Loader 0.20.1 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3.
-2. Download the latest `better-inventory-<version>.jar` from [Releases](https://github.com/milkcandy0119/better_inventory/releases) and place it with Fabric API in the instance's `mods` folder. Do not use the `-sources.jar` file; remove the old mod JAR when updating.
+2. Download the latest `skymilk-<version>.jar` from [Releases](https://github.com/milkcandy0119/better_inventory/releases) and place it with Fabric API in the instance's `mods` folder. Do not use the `-sources.jar` file; remove the old mod JAR, including any `better-inventory` JAR, when updating.
 3. Open your inventory and click **Edit**. Left-click an empty slot to add a shortcut or an existing button to edit it, right-click to delete, and drag to move or swap buttons. Enter a name, icon and command beginning with `/`, then select **Save & Done**.
 4. The icon field accepts Minecraft item IDs, SkyBlock item IDs, and player names such as `username:Notch`. If the instance has `skyblock-repo-cache/items.min.json`, its SkyBlock item names are searchable; otherwise searches are limited to registered items and items in your inventory. Command suggestions depend on the server.
-5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → Better Inventory**.
-6. Press `B` or open Better Inventory settings in Mod Menu to open mod settings, toggle the pet display, shortcuts, slot locks and swaps, or drag and scroll over the pet display in the HUD layout editor to move and resize it. The key is configurable in Controls. On Hypixel, open `/pets` and navigate to the active pet’s page to read its name, level, progress and held item. When the tab list has a Pet section, its server-provided name, held item and XP can update the display; timing depends on the server. Open the pet menu to read the actual icon and details. If `skyblock-repo-cache/pets.min.json` is available, a base portrait can be shown before opening the menu. Pets seen in the menu are cached for the current connection so a recognizable pet can show its item after switching. Unseen or ambiguous pets remain unknown. The cache clears on server or profile change; display data expires after five minutes without an update.
+5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → skymilk**.
+6. Press `B` or open skymilk settings in Mod Menu to open mod settings, toggle the pet display, shortcuts, slot locks and swaps, or drag and scroll over the pet display in the HUD layout editor to move and resize it. The key is configurable in Controls. On Hypixel, open `/pets` and navigate to the active pet’s page to read its name, level, progress and held item. When the tab list has a Pet section, its server-provided name, held item and XP can update the display; timing depends on the server. Open the pet menu to read the actual icon and details. If `skyblock-repo-cache/pets.min.json` is available, a base portrait can be shown before opening the menu. Pets seen in the menu are cached for the current connection so a recognizable pet can show its item after switching. Unseen or ambiguous pets remain unknown. The cache clears on server or profile change; display data expires after five minutes without an update.
 7. One bound slot must be in the hotbar; the other can be in the main inventory or a vanilla armor slot. Shift-left-click either linked slot to swap. Both slots must be unlocked, the cursor empty, and the armor slot must accept the item.
 
 This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection remains blocked while any slot is locked. Client-side protection cannot prevent server- or other mod-driven changes.
@@ -47,6 +47,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 ![Searching SkyBlock items by name](docs/screenshots/item-search.png)
 
 ## Version history
+
+- **1.7.1** — Renamed the mod to skymilk while retaining existing settings.
 
 - **1.7.0** — Added feature switches, a Mod Menu entry, a draggable and scroll-scalable HUD layout and a pet display.
 

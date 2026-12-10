@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "skyblockshortcuts",
   "version": "${version}",
-  "name": "Better Inventory",
+  "name": "skymilk",
   "description": "Customizable inventory shortcuts, slot controls, and pet HUD for Hypixel SkyBlock.",
   "authors": ["You"],
   "environment": "client",
