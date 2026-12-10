@@ -11,6 +11,14 @@ public final class PetMenuParser {
     public static boolean isPetsMenu(String title) {
         return title.matches("(?i)^(?:\\(\\d+\\s*/\\s*\\d+\\)\\s*)?Pets(?:\\s*\\(\\d+\\s*/\\s*\\d+\\))?$");
     }
+    public static String identity(String text) {
+        if (text == null) return "";
+        return plain(text).replaceAll("[\\p{Cf}]", "").replaceAll("[\\s✦✧★☆]+$", "").trim().replaceAll("\\s+", " ").toLowerCase(java.util.Locale.ROOT);
+    }
+    public static boolean samePet(String first, String second) {
+        String key = identity(first);
+        return !key.isEmpty() && key.equals(identity(second));
+    }
     public static String plain(String text) { return text.replaceAll("(?i)§[0-9A-FK-OR]", ""); }
     public static Details parse(String name, List<String> lore) { return parse(name, lore, null); }
     public static Details parse(String name, List<String> lore, Boolean active) {
