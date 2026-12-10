@@ -1,6 +1,7 @@
 package dev.skyblockshortcuts.hud;
 
 import dev.skyblockshortcuts.config.ShortcutConfig;
+import dev.skyblockshortcuts.SkyBlockItemCatalog;
 import com.google.gson.JsonParser;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.scores.PlayerTeam;
@@ -33,6 +34,7 @@ public final class PetHud {
     private PetHud() {}
 
     public static void register() {
+        PetIconCatalog.load();
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("skyblockshortcuts", "pet_hud"), (graphics, tick) -> {
             Minecraft client = Minecraft.getInstance();
@@ -71,7 +73,7 @@ public final class PetHud {
     public static void tick(Minecraft client) {
         if (client.level != previousLevel) { current = null; previousLevel = client.level; }
         if (!isHypixel(client)) return;
-        if (System.currentTimeMillis() - lastTabReadAt >= 1000) { lastTabReadAt = System.currentTimeMillis(); readTab(client); }
+        if (System.currentTimeMillis() - lastTabReadAt >= 100) { lastTabReadAt = System.currentTimeMillis(); readTab(client); }
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
         String title = screen.getTitle().getString();
         if (!PetMenuParser.isPetsMenu(PetMenuParser.plain(title))) return;
@@ -81,25 +83,34 @@ public final class PetHud {
             if (stack.isEmpty()) continue;
             var lore = stack.get(DataComponents.LORE);
             List<String> lines = lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList();
-            Boolean active = activeFlag(stack);
-            var details = PetMenuParser.parse(stack.getHoverName().getString(), lines, active);
+            PetMetadata metadata = metadata(stack);
+            var details = PetMenuParser.parse(stack.getHoverName().getString(), lines, metadata.active());
             if (details == null) continue;
-            current = new Snapshot(stack.copy(), stack.getHoverName().copy(), details.item(), details.progress(), details.amount(), false);
+            String heldItem = details.item();
+            if (heldItem == null && metadata.heldItem() != null) {
+                heldItem = SkyBlockItemCatalog.nameForId(metadata.heldItem());
+                if (heldItem == null) heldItem = metadata.heldItem();
+            }
+            if (heldItem == null && metadata.present()) heldItem = Component.translatable("skyblockshortcuts.pet.none").getString();
+            current = new Snapshot(stack.copy(), stack.getHoverName().copy(), heldItem, details.progress(), details.amount(), false);
             lastReadAt = System.currentTimeMillis();
             break;
         }
     }
 
-    private static Boolean activeFlag(ItemStack stack) {
+    private record PetMetadata(Boolean active, String heldItem, boolean present) {}
+    private static PetMetadata metadata(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
+        if (data == null) return new PetMetadata(null, null, false);
         var tag = data.copyTag();
         String json = tag.getString("petInfo").orElse(tag.getCompoundOrEmpty("ExtraAttributes").getString("petInfo").orElse(""));
-        if (json.isBlank()) return null;
+        if (json.isBlank()) return new PetMetadata(null, null, false);
         try {
             var object = JsonParser.parseString(json).getAsJsonObject();
-            return object.has("active") && !object.get("active").isJsonNull() ? object.get("active").getAsBoolean() : null;
-        } catch (RuntimeException ignored) { return null; }
+            Boolean active = object.has("active") && !object.get("active").isJsonNull() ? object.get("active").getAsBoolean() : null;
+            String held = object.has("heldItem") && !object.get("heldItem").isJsonNull() ? object.get("heldItem").getAsString() : null;
+            return new PetMetadata(active, held, true);
+        } catch (RuntimeException ignored) { return new PetMetadata(null, null, false); }
     }
 
     private static void readTab(Minecraft client) {
@@ -115,7 +126,11 @@ public final class PetHud {
         var pet = PetTabParser.parse(lines);
         if (pet == null) return;
         boolean same = current != null && PetMenuParser.plain(current.name().getString()).equalsIgnoreCase(pet.name());
-        ItemStack icon = same ? current.icon() : new ItemStack(Items.PLAYER_HEAD);
+        ItemStack icon = same ? current.icon() : ItemStack.EMPTY;
+        if (icon.isEmpty() || (icon.is(Items.PLAYER_HEAD) && !icon.has(DataComponents.PROFILE))) {
+            ItemStack portrait = PetIconCatalog.resolve(pet.name());
+            icon = portrait.isEmpty() ? new ItemStack(Items.PLAYER_HEAD) : portrait;
+        }
         Component name = same ? current.name() : Component.literal(pet.name());
         String item = pet.item() != null ? pet.item() : same ? current.item() : null;
         String progress = pet.progress() != null ? pet.progress() : same ? current.progress() : null;
@@ -142,7 +157,7 @@ public final class PetHud {
         }
         g.item(pet.icon(), x, y + 2);
         g.text(mc.font, pet.name(), x + 21, y, 0xFFFFFFFF);
-        g.text(mc.font, Component.translatable("skyblockshortcuts.pet.item", pet.item() == null ? "—" : pet.item()), x + 21, y + 10, 0xFFAAAAAA);
+        g.text(mc.font, Component.translatable("skyblockshortcuts.pet.item", pet.item() == null ? Component.translatable("skyblockshortcuts.pet.item_unknown").getString() : pet.item()), x + 21, y + 10, 0xFFAAAAAA);
         g.text(mc.font, pet.progress() == null ? Component.translatable("skyblockshortcuts.pet.unknown") : Component.literal(pet.progress()), x + 21, y + 20, 0xFFAAAAAA);
         if (pet.amount() != null) g.text(mc.font, pet.amount(), x + 21, y + 30, 0xFFAAAAAA);
         g.text(mc.font, Component.translatable(pet.live() ? "skyblockshortcuts.pet.tab" : "skyblockshortcuts.pet.snapshot"), x + 21, y + 40, 0xFF777777);

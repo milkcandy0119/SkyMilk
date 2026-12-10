@@ -1,6 +1,7 @@
 package dev.skyblockshortcuts.ui;
 
 import dev.skyblockshortcuts.config.ShortcutConfig;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.skyblockshortcuts.hud.PetHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -19,7 +20,7 @@ public final class HudLayoutScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
         if (super.mouseClicked(event, twice)) return true;
         int x = PetHud.x(width), y = PetHud.y(height);
-        if (event.button() == 0 && event.x() >= x - 2 && event.x() < x + PetHud.WIDTH && event.y() >= y - 2 && event.y() < y + PetHud.HEIGHT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= x - 2 && event.x() < x + PetHud.WIDTH && event.y() >= y - 2 && event.y() < y + PetHud.HEIGHT) {
             dragging = true; offsetX = (int)event.x() - x; offsetY = (int)event.y() - y; return true;
         }
         return false;
@@ -33,7 +34,7 @@ public final class HudLayoutScreen extends Screen {
         return super.mouseDragged(event, dx, dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if (dragging && event.button() == 0) { PetHud.move((int)event.x() - offsetX, (int)event.y() - offsetY, width, height); dragging = false; ShortcutConfig.save(); return true; }
+        if (dragging && event.button() == InputConstants.MOUSE_BUTTON_LEFT) { PetHud.move((int)event.x() - offsetX, (int)event.y() - offsetY, width, height); dragging = false; ShortcutConfig.save(); return true; }
         return super.mouseReleased(event);
     }
     @Override public void onClose() { ShortcutConfig.save(); minecraft.gui.setScreen(parent); }

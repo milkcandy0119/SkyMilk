@@ -31,5 +31,7 @@
   "skyblockshortcuts.pet.item": "Item: %s",
   "skyblockshortcuts.pet.unknown": "Progress: unknown",
   "skyblockshortcuts.pet.snapshot": "Pets menu snapshot",
-  "skyblockshortcuts.pet.tab": "Tab list"
+  "skyblockshortcuts.pet.tab": "Tab list",
+  "skyblockshortcuts.pet.none": "None",
+  "skyblockshortcuts.pet.item_unknown": "Unknown"
 }
