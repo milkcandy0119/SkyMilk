@@ -3,6 +3,7 @@ package dev.skyblockshortcuts.locks;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.skyblockshortcuts.SkyBlockShortcutsClient;
+import dev.skyblockshortcuts.config.ShortcutConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -89,15 +90,16 @@ public final class ItemLocks {
         return index >= 0 && index <= 40 ? index : -1;
     }
 
-    public static boolean isLocked(int index) { return index >= 0 && locks().contains(index); }
+    public static boolean isLocked(int index) { return ShortcutConfig.get().slotLockEnabled && index >= 0 && locks().contains(index); }
     public static boolean isLocked(Slot slot) { return isLocked(playerSlot(slot)); }
-    public static Integer partner(int index) { return pairs().get(index); }
-    public static boolean anyLocked() { return !locks().isEmpty(); }
+    public static Integer partner(int index) { return ShortcutConfig.get().slotSwapEnabled ? pairs().get(index) : null; }
+    public static boolean anyLocked() { return ShortcutConfig.get().slotLockEnabled && !locks().isEmpty(); }
     public static boolean isHotbar(int index) { return SlotStates.isHotbar(index); }
 
     public static void toggle(Slot slot) {
         int index = playerSlot(slot);
         if (index < 0 || scope() == null || loadFailed) { message("lock.unavailable"); return; }
+        if (pairs().containsKey(index) ? !ShortcutConfig.get().slotSwapEnabled : !ShortcutConfig.get().slotLockEnabled) { message("lock.unavailable"); return; }
         Set<Integer> set = locks();
         Map<Integer, Integer> map = pairs();
         Set<Integer> oldLocks = new HashSet<>(set);
@@ -114,6 +116,7 @@ public final class ItemLocks {
     }
 
     public static void bind(int first, int second) {
+        if (!ShortcutConfig.get().slotSwapEnabled) return;
         if (scope() == null || loadFailed) { message("lock.unavailable"); return; }
         Map<Integer, Integer> map = pairs();
         Map<Integer, Integer> previous = new HashMap<>(map);

@@ -3,11 +3,12 @@
   "id": "skyblockshortcuts",
   "version": "${version}",
   "name": "Better Inventory",
-  "description": "Customizable inventory shortcuts and slot locking for Hypixel SkyBlock.",
+  "description": "Customizable inventory shortcuts, slot controls, and pet HUD for Hypixel SkyBlock.",
   "authors": ["You"],
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.skyblockshortcuts.SkyBlockShortcutsClient"]
+    "client": ["dev.skyblockshortcuts.SkyBlockShortcutsClient"],
+    "modmenu": ["dev.skyblockshortcuts.ui.ModMenuIntegration"]
   },
   "mixins": ["skyblockshortcuts.mixins.json"],
   "depends": {

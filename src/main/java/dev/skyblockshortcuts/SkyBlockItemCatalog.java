@@ -54,6 +54,11 @@ public final class SkyBlockItemCatalog {
         return entries.stream().filter(e -> e.name().toLowerCase(Locale.ROOT).contains(q) || e.id().toLowerCase(Locale.ROOT).contains(q)).limit(limit).toList();
     }
 
+    public static String nameForId(String id) {
+        Entry entry = id == null ? null : byId.get(id.toUpperCase(Locale.ROOT));
+        return entry == null ? null : entry.name();
+    }
+
     public static ItemStack resolve(String id) {
         Entry entry = byId.get(id.toUpperCase(Locale.ROOT));
         Minecraft client = Minecraft.getInstance();
