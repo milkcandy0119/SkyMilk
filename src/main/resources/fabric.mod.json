@@ -3,7 +3,7 @@
   "id": "skyblockshortcuts",
   "version": "${version}",
   "name": "Better Inventory",
-  "description": "Customizable inventory shortcuts and slot locking for Hypixel SkyBlock.",
+  "description": "Customizable inventory shortcuts, slot controls, and pet HUD for Hypixel SkyBlock.",
   "authors": ["You"],
   "environment": "client",
   "entrypoints": {

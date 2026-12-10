@@ -8,7 +8,7 @@ English | [繁體中文](README.md)
 - Customize names, icons, commands and tooltip display; drag buttons to rearrange them and confirm before deleting.
 - Use command suggestions, search Minecraft and SkyBlock item names, or use a player head as an icon.
 - Lock player inventory slots to prevent movement and dropping, or bind a hotbar slot to an inventory or vanilla armor slot for quick swaps.
-- Experimental: configure the mod and drag the pet information display to your preferred position.
+- Show the active pet, held item and experience; move and resize the display, and manage features in the settings.
 
 ## Usage
 
@@ -17,7 +17,7 @@ English | [繁體中文](README.md)
 3. Open your inventory and click **Edit**. Left-click an empty slot to add a shortcut or an existing button to edit it, right-click to delete, and drag to move or swap buttons. Enter a name, icon and command beginning with `/`, then select **Save & Done**.
 4. The icon field accepts Minecraft item IDs, SkyBlock item IDs, and player names such as `username:Notch`. If the instance has `skyblock-repo-cache/items.min.json`, its SkyBlock item names are searchable; otherwise searches are limited to registered items and items in your inventory. Command suggestions depend on the server.
 5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → Better Inventory**.
-6. Press `B` or open Better Inventory settings in Mod Menu to open mod settings, toggle the pet display, shortcuts, slot locks and swaps, or drag and scroll over the pet display in the HUD layout editor to move and resize it. The key is configurable in Controls. On Hypixel, open `/pets` and navigate to the active pet’s page to read its name, level, progress and held item. When the tab list has a Pet section, its server-provided name, held item and XP can update the display; timing depends on the server. Open the pet menu to read the actual icon and details. If `skyblock-repo-cache/pets.min.json` is available, a base portrait can be shown before opening the menu. Pets seen in the menu are cached for the current connection so a recognizable pet can show its item after switching. Unseen or ambiguous pets remain unknown. The cache clears on server or profile change; snapshots expire after five minutes.
+6. Press `B` or open Better Inventory settings in Mod Menu to open mod settings, toggle the pet display, shortcuts, slot locks and swaps, or drag and scroll over the pet display in the HUD layout editor to move and resize it. The key is configurable in Controls. On Hypixel, open `/pets` and navigate to the active pet’s page to read its name, level, progress and held item. When the tab list has a Pet section, its server-provided name, held item and XP can update the display; timing depends on the server. Open the pet menu to read the actual icon and details. If `skyblock-repo-cache/pets.min.json` is available, a base portrait can be shown before opening the menu. Pets seen in the menu are cached for the current connection so a recognizable pet can show its item after switching. Unseen or ambiguous pets remain unknown. The cache clears on server or profile change; display data expires after five minutes without an update.
 7. One bound slot must be in the hotbar; the other can be in the main inventory or a vanilla armor slot. Shift-left-click either linked slot to swap. Both slots must be unlocked, the cursor empty, and the armor slot must accept the item.
 
 This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection remains blocked while any slot is locked. Client-side protection cannot prevent server- or other mod-driven changes.
@@ -48,7 +48,7 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
-- **1.7.0 development** — Added feature switches, a Mod Menu entry, a draggable and scroll-scalable HUD layout and a pet display; preserved pet name colors. Hypixel testing is pending.
+- **1.7.0** — Added feature switches, a Mod Menu entry, a draggable and scroll-scalable HUD layout and a pet display.
 
 - **1.6.1** — Fixed shift-click quick moves from unlocked slots when other slots are locked.
 - **1.6.0** — Renamed the project to Better Inventory; added slot locking, colored bindings, quick swaps and sounds.

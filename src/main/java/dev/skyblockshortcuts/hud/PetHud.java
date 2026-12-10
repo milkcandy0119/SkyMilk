@@ -42,10 +42,6 @@ public final class PetHud {
     private static long lastMenuReadAt;
     private static long lastReadAt;
     private static long lastTabReadAt;
-    private static Object diagnosticScreen;
-    private static int diagnosticTicks;
-    private static boolean diagnosticEmitted;
-    private static boolean lastTabMatched;
     private static final Pattern SUMMON = Pattern.compile("^(?:You summoned your |Autopet equipped your )(\\[Lvl \\d+\\] .+?)!(?: VIEW RULE)?$");
     private record Snapshot(ItemStack icon, Component name, String item, String progress, String amount, boolean live) {}
     private PetHud() {}
@@ -128,12 +124,7 @@ public final class PetHud {
         if (System.currentTimeMillis() - lastTabReadAt >= 100) { lastTabReadAt = System.currentTimeMillis(); readTab(client); }
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
         String title = PetMenuParser.plain(screen.getTitle().getString());
-        if (diagnosticScreen != screen) { diagnosticScreen = screen; diagnosticTicks = 0; diagnosticEmitted = false; }
         boolean petsMenu = PetMenuParser.isPetsMenu(title);
-        if (title.toLowerCase(Locale.ROOT).contains("pet") && !diagnosticEmitted && ++diagnosticTicks >= 20) {
-            diagnosticEmitted = true;
-            logMenuDiagnostics(screen, petsMenu);
-        }
         if (!petsMenu || System.currentTimeMillis() - lastMenuReadAt < 250) return;
         lastMenuReadAt = System.currentTimeMillis();
         for (var slot : screen.getMenu().slots) {
@@ -192,32 +183,6 @@ public final class PetHud {
         } catch (RuntimeException ignored) { return new PetMetadata(null, null, null, null, false); }
     }
 
-    private static void logMenuDiagnostics(AbstractContainerScreen<?> screen, boolean titleMatched) {
-        Minecraft client = Minecraft.getInstance();
-        int examined = 0, withMetadata = 0, selected = 0, withHeld = 0, parsed = 0, selectedWithHeld = 0, activeWithHeld = 0;
-        for (var slot : screen.getMenu().slots) {
-            if (client.player != null && slot.container == client.player.getInventory()) continue;
-            ItemStack stack = slot.getItem();
-            if (stack.isEmpty()) continue;
-            examined++;
-            PetMetadata meta = metadata(stack);
-            if (meta.present()) withMetadata++;
-            if (Boolean.TRUE.equals(meta.active())) {
-                selected++;
-                if (meta.heldItem() != null) activeWithHeld++;
-            }
-            if (meta.heldItem() != null) withHeld++;
-            var lore = stack.get(DataComponents.LORE);
-            List<String> lines = lore == null ? List.of() : lore.lines().stream().map(Component::getString).toList();
-            var details = PetMenuParser.parse(stack.getHoverName().getString(), lines, meta.active());
-            if (details != null) {
-                parsed++;
-                if (details.item() != null || meta.heldItem() != null) selectedWithHeld++;
-            }
-        }
-        org.slf4j.LoggerFactory.getLogger("Better Inventory").info("Pet HUD diagnostic: titleMatched=" + titleMatched + ", entries=" + examined + ", petMetadata=" + withMetadata + ", activeFlags=" + selected + ", heldIds=" + withHeld + ", activeWithHeld=" + activeWithHeld + ", matchedEntries=" + parsed + ", matchedWithHeld=" + selectedWithHeld + ", tabMatched=" + lastTabMatched);
-    }
-
     private static void readTab(Minecraft client) {
         if (client.getConnection() == null) return;
         Comparator<PlayerInfo> order = Comparator.comparingInt(PlayerInfo::getTabListOrder).reversed()
@@ -240,7 +205,6 @@ public final class PetHud {
         var pet = PetTabParser.parse(lines);
         if (pet == null) return;
         boolean same = current != null && PetMenuParser.samePet(current.name().getString(), pet.name());
-        lastTabMatched = same;
         if (!same && current != null && System.currentTimeMillis() < awaitTabUntil) return;
         String cachedId = PETS.uniqueId(pet.name());
         Snapshot cached = PETS.byId(cachedId, pet.name());
