@@ -33,9 +33,19 @@ public final class SettingsScreen extends Screen {
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
         g.centeredText(font, title, width / 2, contentY - 13, 0xFFFFFFFF);
-        g.centeredText(font, Component.translatable("skyblockshortcuts.settings.category.shortcuts"), width / 2, contentY, 0xFFFFFFFF);
-        g.centeredText(font, Component.translatable("skyblockshortcuts.settings.category.slots"), width / 2, contentY + 57, 0xFFFFFFFF);
-        g.centeredText(font, Component.translatable("skyblockshortcuts.settings.category.pet"), width / 2, contentY + 114, 0xFFFFFFFF);
+        category(g, "shortcuts", contentY);
+        category(g, "slots", contentY + 57);
+        category(g, "pet", contentY + 114);
         super.extractRenderState(g, x, y, delta);
+    }
+
+    private void category(GuiGraphicsExtractor g, String key, int y) {
+        Component text = Component.translatable("skyblockshortcuts.settings.category." + key);
+        int center = width / 2;
+        int halfText = (font.width(text) + 1) / 2;
+        g.fill(center - 100, y - 1, center + 100, y + 10, 0xB0101920);
+        g.fill(center - 100, y + 4, center - halfText - 6, y + 6, 0xFF40C9D4);
+        g.fill(center + halfText + 6, y + 4, center + 100, y + 6, 0xFF40C9D4);
+        g.centeredText(font, text, center, y, 0xFF8BEAF0);
     }
 }
