@@ -32,14 +32,15 @@ public final class SlotStates {
     public static Change bind(Set<Integer> locked, Map<Integer, Integer> bindings, int first, int second) {
         if (first < 0 || second < 0 || first == second || !(isHotbar(first) ^ isHotbar(second))) return Change.INVALID_PAIR;
         if (locked.contains(first) || locked.contains(second)) return Change.LOCKED_PAIR;
-        if (Objects.equals(bindings.get(first), second)) {
-            removePair(bindings, first);
+        int hotbar = isHotbar(first) ? first : second;
+        int other = isHotbar(first) ? second : first;
+        if (Objects.equals(bindings.get(other), hotbar)) {
+            removePair(bindings, other);
             return Change.UNBOUND;
         }
-        removePair(bindings, first);
-        removePair(bindings, second);
-        bindings.put(first, second);
-        bindings.put(second, first);
+        removePair(bindings, other);
+        bindings.put(other, hotbar);
+        refreshHotbar(bindings, hotbar);
         return Change.BOUND;
     }
 
@@ -54,7 +55,26 @@ public final class SlotStates {
     }
 
     private static void removePair(Map<Integer, Integer> bindings, int index) {
-        Integer other = bindings.remove(index);
-        if (other != null) bindings.remove(other);
+        if (isHotbar(index)) {
+            bindings.entrySet().removeIf(entry -> !isHotbar(entry.getKey()) && Objects.equals(entry.getValue(), index));
+            bindings.remove(index);
+        } else {
+            Integer hotbar = bindings.remove(index);
+            if (hotbar != null && isHotbar(hotbar)) refreshHotbar(bindings, hotbar);
+        }
+    }
+
+    private static void refreshHotbar(Map<Integer, Integer> bindings, int hotbar) {
+        Integer first = bindings.entrySet().stream()
+                .filter(entry -> !isHotbar(entry.getKey()) && Objects.equals(entry.getValue(), hotbar))
+                .map(Map.Entry::getKey).min(Integer::compareTo).orElse(null);
+        if (first == null) bindings.remove(hotbar);
+        else bindings.put(hotbar, first);
+    }
+
+    public static boolean hasMultiplePartners(Map<Integer, Integer> bindings, int hotbar) {
+        return isHotbar(hotbar) && bindings.entrySet().stream()
+                .filter(entry -> !isHotbar(entry.getKey()) && Objects.equals(entry.getValue(), hotbar))
+                .limit(2).count() > 1;
     }
 }

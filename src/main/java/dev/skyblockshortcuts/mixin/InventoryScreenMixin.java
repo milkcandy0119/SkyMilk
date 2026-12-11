@@ -42,9 +42,11 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
             }
         }
         int editY = topPos + 178;
-        addRenderableWidget(Button.builder(Component.translatable(SkyBlockShortcutsClient.editing ? "skyblockshortcuts.button.done" : "skyblockshortcuts.button.edit"), button -> SkyBlockShortcutsClient.openEditor())
-                .tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.edit")))
-                .bounds(leftPos - 46, editY, 42, 20).build());
+        if (config.showShortcutControls || SkyBlockShortcutsClient.editing) {
+            addRenderableWidget(Button.builder(Component.translatable(SkyBlockShortcutsClient.editing ? "skyblockshortcuts.button.done" : "skyblockshortcuts.button.edit"), button -> SkyBlockShortcutsClient.openEditor())
+                    .tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.edit")))
+                    .bounds(leftPos - 46, editY, 42, 20).build());
+        }
         if (SkyBlockShortcutsClient.editing) {
             addRenderableWidget(Button.builder(Component.translatable(config.shortcutFreeLayout ? "skyblockshortcuts.shortcut_layout.free" : "skyblockshortcuts.shortcut_layout.fixed"), button -> {
                 InventoryScreen parent = (InventoryScreen)(Object)this;
@@ -60,16 +62,18 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
                         Component.translatable("gui.yes"), Component.translatable("gui.no")));
             }).bounds(leftPos - 92, editY, 42, 20).build());
         }
-        addRenderableWidget(Button.builder(tooltipModeLabel(), button -> {
-            ShortcutConfig.get().cycleTooltipMode();
-            ShortcutConfig.save();
-            button.setMessage(tooltipModeLabel());
-            button.setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())));
-            for (var child : children()) {
-                if (child instanceof ShortcutIconButton shortcut) shortcut.refreshTooltip();
-            }
-        }).tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())))
-                .bounds(leftPos - 44, topPos - 22, 42, 20).build());
+        if (config.showShortcutControls || SkyBlockShortcutsClient.editing) {
+            addRenderableWidget(Button.builder(tooltipModeLabel(), button -> {
+                ShortcutConfig.get().cycleTooltipMode();
+                ShortcutConfig.save();
+                button.setMessage(tooltipModeLabel());
+                button.setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())));
+                for (var child : children()) {
+                    if (child instanceof ShortcutIconButton shortcut) shortcut.refreshTooltip();
+                }
+            }).tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())))
+                    .bounds(leftPos - 44, topPos - 22, 42, 20).build());
+        }
     }
 
     private static Component tooltipModeLabel() {

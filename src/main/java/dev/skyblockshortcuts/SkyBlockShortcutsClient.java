@@ -10,6 +10,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -39,13 +41,19 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
                 category
         ));
 
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!(screen instanceof InventoryScreen)) return;
+            ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
+                if (!ShortcutConfig.get().shortcutsEnabled || s.isInputCaptured() || !openEditor.matches(event)) return true;
+                openEditor();
+                return false;
+            });
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             PetHud.tick(client);
             while (openSettings.consumeClick()) {
                 if (client.gui.screen() == null) client.gui.setScreen(new SettingsScreen(null));
-            }
-            while (openEditor.consumeClick()) {
-                openEditor();
             }
         });
     }

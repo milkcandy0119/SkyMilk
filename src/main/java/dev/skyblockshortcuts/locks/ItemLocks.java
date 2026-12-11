@@ -93,6 +93,7 @@ public final class ItemLocks {
     public static boolean isLocked(int index) { return ShortcutConfig.get().slotLockEnabled && index >= 0 && locks().contains(index); }
     public static boolean isLocked(Slot slot) { return isLocked(playerSlot(slot)); }
     public static Integer partner(int index) { return ShortcutConfig.get().slotSwapEnabled ? pairs().get(index) : null; }
+    public static boolean hasMultiplePartners(int index) { return ShortcutConfig.get().slotSwapEnabled && SlotStates.hasMultiplePartners(pairs(), index); }
     public static boolean anyLocked() { return ShortcutConfig.get().slotLockEnabled && !locks().isEmpty(); }
     public static boolean isHotbar(int index) { return SlotStates.isHotbar(index); }
 

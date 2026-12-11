@@ -5,7 +5,6 @@ import dev.skyblockshortcuts.mixin.ContainerScreenAccessor;
 import dev.skyblockshortcuts.SkyBlockShortcutsClient;
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.ui.ShortcutIconButton;
-import dev.skyblockshortcuts.config.ShortcutConfig;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -55,6 +54,9 @@ public final class LockControls {
                 int index = ItemLocks.playerSlot(hovered);
                 Integer partner = ItemLocks.partner(index);
                 if (partner == null) return true;
+                // A shared hotbar slot has no unique destination. Consume the click so
+                // vanilla quick-move cannot move the item to an unrelated inventory slot.
+                if (ItemLocks.hasMultiplePartners(index)) return false;
                 interaction.swap(index, partner);
                 return false;
             });
