@@ -9,4 +9,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface ContainerScreenAccessor {
     @Accessor("leftPos") int skyblockshortcuts$getLeft();
     @Accessor("topPos") int skyblockshortcuts$getTop();
+    @Accessor("imageWidth") int skyblockshortcuts$getImageWidth();
+    @Accessor("imageHeight") int skyblockshortcuts$getImageHeight();
 }

@@ -13,12 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ShortcutConfig {
+    public static final int MAX_SHORTCUTS = 32;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("skyblock-shortcuts.json");
     private static ShortcutConfig instance = new ShortcutConfig();
 
     public boolean petHudEnabled = true;
     public boolean shortcutsEnabled = true;
+    public boolean shortcutFreeLayout = false;
     public boolean slotLockEnabled = true;
     public boolean slotSwapEnabled = true;
     public double petHudScale = 1.0;
@@ -52,6 +54,24 @@ public final class ShortcutConfig {
     public void set(int slot, ShortcutEntry entry) {
         while (shortcuts.size() <= slot) shortcuts.add(null);
         shortcuts.set(slot, entry);
+    }
+
+    public int firstAvailableSlot() {
+        for (int i = 0; i < MAX_SHORTCUTS; i++) if (at(i) == null) return i;
+        return -1;
+    }
+
+    /** Converts only the layout; no shortcut entries are deleted. */
+    public boolean switchShortcutLayout(boolean free) {
+        if (shortcutFreeLayout == free) return true;
+        if (free) ShortcutLayout.toFree(shortcuts);
+        else {
+            List<ShortcutEntry> ordered = ShortcutLayout.toFixed(shortcuts);
+            if (ordered == null) return false;
+            shortcuts = ordered;
+        }
+        shortcutFreeLayout = free;
+        return true;
     }
 
     public static void load() {

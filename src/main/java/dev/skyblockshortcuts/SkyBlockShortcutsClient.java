@@ -4,6 +4,7 @@ import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.locks.LockControls;
 import dev.skyblockshortcuts.hud.PetHud;
 import dev.skyblockshortcuts.ui.SettingsScreen;
+import dev.skyblockshortcuts.ui.FreeShortcutControls;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -29,6 +30,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
         SkyBlockItemCatalog.load();
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         LockControls.register(category);
+        FreeShortcutControls.register();
         PetHud.register();
         openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockshortcuts.settings", InputConstants.KEY_B, category));
         openEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
