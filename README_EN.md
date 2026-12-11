@@ -53,7 +53,7 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
-- **Unreleased** — Grouped settings, added an option to hide shortcut controls, and enabled multiple swap links per hotbar slot.
+- **1.9.0** — Grouped settings, added an option to hide shortcut controls, and enabled multiple swap links per hotbar slot.
 
 - **1.8.0** — Added fixed/free layout switching and freely movable, resizable inventory shortcuts.
 
