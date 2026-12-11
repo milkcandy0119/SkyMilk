@@ -36,5 +36,12 @@
   "skyblockshortcuts.pet.item_unknown": "Unknown",
   "skyblockshortcuts.settings.shortcuts": "Inventory shortcuts: %s",
   "skyblockshortcuts.settings.lock": "Slot lock: %s",
-  "skyblockshortcuts.settings.swap": "Slot swap: %s"
+  "skyblockshortcuts.settings.swap": "Slot swap: %s",
+  "skyblockshortcuts.shortcut_layout.free": "Free",
+  "skyblockshortcuts.shortcut_layout.fixed": "Fixed",
+  "skyblockshortcuts.shortcut_layout.confirm": "Switch shortcut layout?",
+  "skyblockshortcuts.shortcut_layout.to_free": "Existing shortcuts keep their positions and can be dragged.",
+  "skyblockshortcuts.shortcut_layout.to_fixed": "Shortcuts will be arranged back into the fixed grid.",
+  "skyblockshortcuts.shortcut_layout.free_hint": "Left-drag to move; scroll to resize; right-click to edit",
+  "skyblockshortcuts.layout.full": "All 32 shortcut positions are in use."
 }

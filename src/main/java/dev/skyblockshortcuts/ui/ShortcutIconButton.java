@@ -3,6 +3,7 @@ package dev.skyblockshortcuts.ui;
 import dev.skyblockshortcuts.IconResolver;
 import dev.skyblockshortcuts.ShortcutExecutor;
 import dev.skyblockshortcuts.config.ShortcutEntry;
+import dev.skyblockshortcuts.config.ShortcutLayout;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import dev.skyblockshortcuts.SkyBlockShortcutsClient;
 import dev.skyblockshortcuts.config.ShortcutConfig;
+import dev.skyblockshortcuts.mixin.ContainerScreenAccessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -24,19 +26,28 @@ public final class ShortcutIconButton extends AbstractWidget {
     private final int slot;
     private final Screen parent;
     private double startX, startY;
+    private int startLeft, startTop;
     private boolean dragging;
 
     public ShortcutIconButton(int x, int y, int slot, ShortcutEntry entry, Screen parent) {
-        super(x, y, 20, 20, Component.literal(entry == null ? "Empty shortcut" : entry.name));
+        super(x, y, buttonSize(entry), buttonSize(entry), Component.literal(entry == null ? "Empty shortcut" : entry.name));
         this.entry = entry;
         this.slot = slot;
         this.parent = parent;
         refreshTooltip();
     }
 
+    private static int buttonSize(ShortcutEntry entry) {
+        return entry != null && ShortcutConfig.get().shortcutFreeLayout ? ShortcutLayout.size(entry.freeScale) : 20;
+    }
+
     public void refreshTooltip() {
         if (entry == null) {
             setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.empty")));
+            return;
+        }
+        if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().shortcutFreeLayout) {
+            setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.shortcut_layout.free_hint")));
             return;
         }
         String name = entry.name == null ? "" : entry.name;
@@ -54,9 +65,14 @@ public final class ShortcutIconButton extends AbstractWidget {
         int color = isHoveredOrFocused() ? 0xD0606060 : 0xA0303030;
         graphics.fill(getX(), getY(), getX() + width, getY() + height, color);
         if (isHoveredOrFocused()) graphics.outline(getX(), getY(), width, height, 0xFFFFFFFF);
-        if (entry != null) graphics.item(IconResolver.resolve(entry.icon), getX() + 2, getY() + 2);
-        else graphics.outline(getX(), getY(), width, height, 0xFFAAAAAA);
-        if (dragging && entry != null) {
+        if (entry != null) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(getX(), getY());
+            graphics.pose().scale(width / 20.0f);
+            graphics.item(IconResolver.resolve(entry.icon), 2, 2);
+            graphics.pose().popMatrix();
+        } else graphics.outline(getX(), getY(), width, height, 0xFFAAAAAA);
+        if (dragging && entry != null && !ShortcutConfig.get().shortcutFreeLayout) {
             graphics.nextStratum();
             graphics.fill(mouseX - 10, mouseY - 10, mouseX + 10, mouseY + 10, 0xB0606060);
             graphics.item(IconResolver.resolve(entry.icon), mouseX - 8, mouseY - 8);
@@ -70,7 +86,11 @@ public final class ShortcutIconButton extends AbstractWidget {
         } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             startX = mouseEvent.x();
             startY = mouseEvent.y();
+            startLeft = getX();
+            startTop = getY();
             dragging = false;
+        } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT && entry != null && ShortcutConfig.get().shortcutFreeLayout) {
+            Minecraft.getInstance().gui.setScreen(new ShortcutEditorScreen(parent, slot));
         } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT && entry != null) {
             Minecraft client = Minecraft.getInstance();
             client.gui.setScreen(new ConfirmScreen(confirmed -> {
@@ -85,13 +105,25 @@ public final class ShortcutIconButton extends AbstractWidget {
 
     @Override
     protected void onDrag(MouseButtonEvent event, double dx, double dy) {
-        if (SkyBlockShortcutsClient.editing && entry != null && Math.hypot(event.x() - startX, event.y() - startY) >= 4) dragging = true;
+        if (!SkyBlockShortcutsClient.editing || entry == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
+        if (Math.hypot(event.x() - startX, event.y() - startY) >= 4) dragging = true;
+        if (dragging && ShortcutConfig.get().shortcutFreeLayout) {
+            setX(Math.max(0, Math.min(Math.max(0, parent.width - width), startLeft + (int)Math.round(event.x() - startX))));
+            setY(Math.max(0, Math.min(Math.max(0, parent.height - height), startTop + (int)Math.round(event.y() - startY))));
+        }
     }
 
     @Override
     public void onRelease(MouseButtonEvent event) {
         if (!SkyBlockShortcutsClient.editing || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
-        if (dragging) {
+        if (ShortcutConfig.get().shortcutFreeLayout) {
+            if (dragging && entry != null) {
+                var bounds = (ContainerScreenAccessor) parent;
+                entry.freeX = getX() - bounds.skyblockshortcuts$getLeft();
+                entry.freeY = getY() - bounds.skyblockshortcuts$getTop();
+                ShortcutConfig.save();
+            }
+        } else if (dragging) {
             for (var child : parent.children()) {
                 if (child instanceof ShortcutIconButton target && target.isMouseOver(event.x(), event.y())) {
                     if (target.slot != slot) {
@@ -108,6 +140,24 @@ public final class ShortcutIconButton extends AbstractWidget {
             Minecraft.getInstance().gui.setScreen(new ShortcutEditorScreen(parent, slot));
         }
         dragging = false;
+    }
+
+    /** Called only by the inventory's scroll hook when this widget is under the cursor. */
+    public boolean resizeFree(double amount) {
+        if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().shortcutFreeLayout || entry == null || dragging || amount == 0) return false;
+        int oldSize = width;
+        double next = Math.max(0.5, Math.min(3.0, Math.round((ShortcutLayout.scale(entry.freeScale) + Math.signum(amount) * 0.1) * 10.0) / 10.0));
+        entry.freeScale = next;
+        int size = ShortcutLayout.size(next);
+        int x = getX() - (size - oldSize) / 2, y = getY() - (size - oldSize) / 2;
+        setWidth(size); setHeight(size);
+        setX(Math.max(0, Math.min(Math.max(0, parent.width - size), x)));
+        setY(Math.max(0, Math.min(Math.max(0, parent.height - size), y)));
+        var bounds = (ContainerScreenAccessor) parent;
+        entry.freeX = getX() - bounds.skyblockshortcuts$getLeft();
+        entry.freeY = getY() - bounds.skyblockshortcuts$getTop();
+        ShortcutConfig.save();
+        return true;
     }
 
     @Override

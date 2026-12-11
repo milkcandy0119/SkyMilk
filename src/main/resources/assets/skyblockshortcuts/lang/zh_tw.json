@@ -36,5 +36,12 @@
   "skyblockshortcuts.pet.item_unknown": "未知",
   "skyblockshortcuts.settings.shortcuts": "背包快捷按鈕：%s",
   "skyblockshortcuts.settings.lock": "物品格鎖定：%s",
-  "skyblockshortcuts.settings.swap": "物品格交換：%s"
+  "skyblockshortcuts.settings.swap": "物品格交換：%s",
+  "skyblockshortcuts.shortcut_layout.free": "自由",
+  "skyblockshortcuts.shortcut_layout.fixed": "固定",
+  "skyblockshortcuts.shortcut_layout.confirm": "確定切換快捷按鈕配置？",
+  "skyblockshortcuts.shortcut_layout.to_free": "保留現有按鈕的位置，並可自由拖曳。",
+  "skyblockshortcuts.shortcut_layout.to_fixed": "所有快捷按鈕將依序排列回固定格線。",
+  "skyblockshortcuts.shortcut_layout.free_hint": "左鍵拖曳移動；滾輪縮放；右鍵編輯",
+  "skyblockshortcuts.layout.full": "已使用全部 32 個快捷按鈕。"
 }

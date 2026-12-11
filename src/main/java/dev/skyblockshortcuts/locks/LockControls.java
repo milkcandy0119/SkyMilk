@@ -2,6 +2,9 @@ package dev.skyblockshortcuts.locks;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.skyblockshortcuts.mixin.ContainerScreenAccessor;
+import dev.skyblockshortcuts.SkyBlockShortcutsClient;
+import dev.skyblockshortcuts.config.ShortcutConfig;
+import dev.skyblockshortcuts.ui.ShortcutIconButton;
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -45,6 +48,9 @@ public final class LockControls {
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 if (!event.hasShiftDown() || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
+                // When editing a free-position shortcut, it must win over a linked slot underneath.
+                if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().shortcutFreeLayout
+                        && s.children().stream().anyMatch(child -> child instanceof ShortcutIconButton && child.isMouseOver(event.x(), event.y()))) return true;
                 Slot hovered = interaction.slotAt(event.x(), event.y());
                 int index = ItemLocks.playerSlot(hovered);
                 Integer partner = ItemLocks.partner(index);

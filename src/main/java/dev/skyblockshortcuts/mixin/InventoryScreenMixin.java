@@ -3,6 +3,8 @@ package dev.skyblockshortcuts.mixin;
 import dev.skyblockshortcuts.SkyBlockShortcutsClient;
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.config.ShortcutEntry;
+import dev.skyblockshortcuts.config.ShortcutLayout;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import dev.skyblockshortcuts.ui.ShortcutIconButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -27,18 +29,37 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
     @Inject(method = "init", at = @At("TAIL"))
     private void skyblockshortcuts$addShortcutButtons(CallbackInfo ci) {
         if (!ShortcutConfig.get().shortcutsEnabled) return;
-        for (int index = 0; index < 32; index++) {
-            int column = index / 8;
-            int x = column < 2 ? leftPos - 22 * (column + 1) : leftPos + imageWidth + 2 + 22 * (column - 2);
-            int y = topPos + (index % 8) * 22;
-            ShortcutEntry entry = ShortcutConfig.get().at(index);
-            if (entry != null || SkyBlockShortcutsClient.editing) {
-                addRenderableWidget(new ShortcutIconButton(x, y, index, entry, (InventoryScreen)(Object)this));
+        var config = ShortcutConfig.get();
+        for (int index = 0; index < ShortcutConfig.MAX_SHORTCUTS; index++) {
+            ShortcutEntry entry = config.at(index);
+            if (config.shortcutFreeLayout) {
+                if (entry == null) continue;
+                int x = entry.freeX != null ? entry.freeX : ShortcutLayout.gridX(index);
+                int y = entry.freeY != null ? entry.freeY : ShortcutLayout.gridY(index);
+                addRenderableWidget(new ShortcutIconButton(leftPos + x, topPos + y, index, entry, (InventoryScreen)(Object)this));
+            } else if (entry != null || SkyBlockShortcutsClient.editing) {
+                addRenderableWidget(new ShortcutIconButton(leftPos + ShortcutLayout.gridX(index), topPos + ShortcutLayout.gridY(index), index, entry, (InventoryScreen)(Object)this));
             }
         }
+        int editY = topPos + 178;
         addRenderableWidget(Button.builder(Component.translatable(SkyBlockShortcutsClient.editing ? "skyblockshortcuts.button.done" : "skyblockshortcuts.button.edit"), button -> SkyBlockShortcutsClient.openEditor())
                 .tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.edit")))
-                .bounds(leftPos - 46, topPos + 178, 42, 20).build());
+                .bounds(leftPos - 46, editY, 42, 20).build());
+        if (SkyBlockShortcutsClient.editing) {
+            addRenderableWidget(Button.builder(Component.translatable(config.shortcutFreeLayout ? "skyblockshortcuts.shortcut_layout.free" : "skyblockshortcuts.shortcut_layout.fixed"), button -> {
+                InventoryScreen parent = (InventoryScreen)(Object)this;
+                boolean free = !config.shortcutFreeLayout;
+                minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
+                    if (confirmed) {
+                        if (config.switchShortcutLayout(free)) ShortcutConfig.save();
+                        else if (minecraft.player != null) minecraft.player.sendOverlayMessage(Component.translatable("skyblockshortcuts.layout.full"));
+                    }
+                    minecraft.gui.setScreen(parent);
+                }, Component.translatable("skyblockshortcuts.shortcut_layout.confirm"),
+                        Component.translatable(free ? "skyblockshortcuts.shortcut_layout.to_free" : "skyblockshortcuts.shortcut_layout.to_fixed"),
+                        Component.translatable("gui.yes"), Component.translatable("gui.no")));
+            }).bounds(leftPos - 92, editY, 42, 20).build());
+        }
         addRenderableWidget(Button.builder(tooltipModeLabel(), button -> {
             ShortcutConfig.get().cycleTooltipMode();
             ShortcutConfig.save();

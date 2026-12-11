@@ -38,8 +38,9 @@ public final class ShortcutEditorScreen extends Screen {
         this.parent = parent;
         this.slot = slot;
         ShortcutEntry existing = ShortcutConfig.get().at(slot);
-        this.draft = existing == null ? new ShortcutEntry() : new ShortcutEntry(existing.name, existing.icon, existing.action);
+        this.draft = existing == null ? new ShortcutEntry() : new ShortcutEntry(existing);
     }
+
 
     @Override protected void init() {
         SkyBlockItemCatalog.load();
