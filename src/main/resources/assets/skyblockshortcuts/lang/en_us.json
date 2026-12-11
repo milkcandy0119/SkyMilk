@@ -16,7 +16,7 @@
   "skyblockshortcuts.lock.protected": "Action blocked: protected inventory slot",
   "skyblockshortcuts.lock.bind_requires_hotbar": "Bind one hotbar slot to one non-hotbar inventory or armor slot.",
   "skyblockshortcuts.lock.bind_locked": "Unlock both slots before binding them.",
-  "skyblockshortcuts.lock.bound": "Slots linked; Shift-click either slot to swap.",
+  "skyblockshortcuts.lock.bound": "Slots linked; Shift-click the inventory slot to swap.",
   "skyblockshortcuts.lock.unbound": "Slot link removed.",
   "skyblockshortcuts.lock.swap_blocked": "Swap blocked: check the cursor, lock status, and equipment compatibility.",
   "skyblockshortcuts.lock.save_failed": "Could not save item-lock settings.",

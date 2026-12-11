@@ -22,7 +22,8 @@ English | [繁體中文](README.md)
 4. The icon field accepts Minecraft item IDs, SkyBlock item IDs, and player names such as `username:Notch`. If the instance has `skyblock-repo-cache/items.min.json`, its SkyBlock item names are searchable; otherwise searches are limited to registered items and items in your inventory. Command suggestions depend on the server.
 5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → skymilk**.
 6. Press `B` or open skymilk settings in Mod Menu to open mod settings, toggle the pet display, shortcuts, slot locks and swaps, or drag and scroll over the pet display in the HUD layout editor to move and resize it. The key is configurable in Controls. On Hypixel, open `/pets` and navigate to the active pet’s page to read its name, level, progress and held item. When the tab list has a Pet section, its server-provided name, held item and XP can update the display; timing depends on the server. Open the pet menu to read the actual icon and details. If `skyblock-repo-cache/pets.min.json` is available, a base portrait can be shown before opening the menu. Pets seen in the menu are cached for the current connection so a recognizable pet can show its item after switching. Unseen or ambiguous pets remain unknown. The cache clears on server or profile change; display data expires after five minutes without an update.
-7. One bound slot must be in the hotbar; the other can be in the main inventory or a vanilla armor slot. Shift-left-click either linked slot to swap. Both slots must be unlocked, the cursor empty, and the armor slot must accept the item.
+7. One bound slot must be in the hotbar; the other can be in the main inventory or a vanilla armor slot. Both slots must be unlocked, the cursor empty, and the armor slot must accept the item.
+   One hotbar slot can be linked to multiple inventory or armor slots. With one link, Shift-left-click either slot; with multiple links, Shift-left-click the desired inventory or armor slot. Press `L` on a linked inventory slot to remove its link, or on the hotbar slot to remove all its links.
 
 This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection remains blocked while any slot is locked. Client-side protection cannot prevent server- or other mod-driven changes.
 
@@ -52,7 +53,7 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
-- **Unreleased** — Grouped settings by feature and added an option to hide shortcut controls.
+- **Unreleased** — Grouped settings, added an option to hide shortcut controls, and enabled multiple swap links per hotbar slot.
 
 - **1.8.0** — Added fixed/free layout switching and freely movable, resizable inventory shortcuts.
 
