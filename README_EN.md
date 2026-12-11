@@ -17,6 +17,7 @@ English | [繁體中文](README.md)
 1. Install Minecraft: Java Edition 26.3, Fabric Loader 0.20.1 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3.
 2. Download the latest `skymilk-<version>.jar` from [Releases](https://github.com/milkcandy0119/SkyMilk/releases) and place it with Fabric API in the instance's `mods` folder. Do not use the `-sources.jar` file; remove the old mod JAR, including any `better-inventory` JAR, when updating.
 3. Open your inventory and click **Edit**. Left-click an empty slot to add a shortcut or an existing button to edit it, right-click to delete, and drag to move or swap buttons. Enter a name, icon and command beginning with `/`, then select **Save & Done**.
+   Turn off **Show shortcut controls** in settings to hide the tooltip mode and Edit buttons while keeping your shortcuts usable. Press `O` in the inventory to edit; the controls temporarily reappear while editing. The key can be changed in Controls.
    In edit mode, use **Fixed / Free** to the left of Done to change layouts and confirm the change. Switching to free keeps the current positions; switching back compacts shortcuts into the fixed grid in their existing order. In free mode, right-click empty space outside the inventory to add a shortcut, left-drag to move it, scroll over it to resize it (0.5–3×), and right-click a shortcut to edit or delete it. Fixed-grid buttons keep their original size. The limit is 32. Some overlays drawn by other mods may not be detectable, so avoid overlapping them.
 4. The icon field accepts Minecraft item IDs, SkyBlock item IDs, and player names such as `username:Notch`. If the instance has `skyblock-repo-cache/items.min.json`, its SkyBlock item names are searchable; otherwise searches are limited to registered items and items in your inventory. Command suggestions depend on the server.
 5. Hover an occupied player-inventory slot and press `L` to lock or unlock it. Hold `L` and move from one slot to another, then release to bind them; tap a linked slot to unlink it. The key can be changed under **Controls → skymilk**.
@@ -50,6 +51,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 ![Searching SkyBlock items by name](docs/screenshots/item-search.png)
 
 ## Version history
+
+- **Unreleased** — Grouped settings by feature and added an option to hide shortcut controls.
 
 - **1.8.0** — Added fixed/free layout switching and freely movable, resizable inventory shortcuts.
 
