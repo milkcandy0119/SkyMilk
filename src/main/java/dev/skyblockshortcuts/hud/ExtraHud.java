@@ -28,6 +28,8 @@ public final class ExtraHud {
     private static final List<Picture> PICTURES = new ArrayList<>();
     private static int combo;
     private static long lastAction;
+    private static long tintStart;
+    private static int tintFrom, tintTo;
     private static Object previousLevel;
     private static Loop music;
     private record Picture(float x, float y, float size, float angle, long created) {}
@@ -49,6 +51,7 @@ public final class ExtraHud {
         if (!ShortcutConfig.get().extraEnabled || mc.player == null || mc.level == null) return;
         long now = System.currentTimeMillis();
         if (combo != 0 && now - lastAction >= TIMEOUT) reset(mc);
+        if (combo == 0) { tintFrom = randomColor(); tintTo = randomColor(); tintStart = now; }
         lastAction = now;
         combo++;
         if (combo == 10) {
@@ -73,6 +76,13 @@ public final class ExtraHud {
     private static void render(GuiGraphicsExtractor g) {
         if (!ShortcutConfig.get().extraEnabled || combo == 0) return;
         long now = System.currentTimeMillis();
+        if (now - tintStart >= 1800) { tintFrom = tintTo; tintTo = randomColor(); tintStart = now; }
+        double t = Math.max(0, Math.min(1, (now - tintStart) / 1800.0));
+        t = t * t * (3 - 2 * t);
+        int red = blend(tintFrom >> 16 & 255, tintTo >> 16 & 255, t);
+        int green = blend(tintFrom >> 8 & 255, tintTo >> 8 & 255, t);
+        int blue = blend(tintFrom & 255, tintTo & 255, t);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x35000000 | red << 16 | green << 8 | blue);
         for (Picture picture : PICTURES) {
             int frame = (int)((now - picture.created()) / 100 % FRAMES.length);
             int size = Math.max(24, Math.round(g.guiHeight() * picture.size()));
@@ -88,6 +98,11 @@ public final class ExtraHud {
         g.centeredText(Minecraft.getInstance().font, Component.literal(combo + " 連擊"), 0, 0, 0xFFFFD955);
         g.pose().popMatrix();
     }
+
+    private static int randomColor() {
+        return java.awt.Color.HSBtoRGB(ThreadLocalRandom.current().nextFloat(), 0.8f, 1.0f);
+    }
+    private static int blend(int from, int to, double t) { return (int)Math.round(from + (to - from) * t); }
 
     private static final class Loop extends AbstractTickableSoundInstance {
         Loop() {
