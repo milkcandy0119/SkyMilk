@@ -42,6 +42,8 @@
   "skyblockshortcuts.settings.category.mining": "Mining",
   "skyblockshortcuts.settings.mining": "Mining ability HUD: %s",
   "skyblockshortcuts.settings.mining_alert": "Ability ready alert: %s",
+  "skyblockshortcuts.settings.mining_source_chat": "Ready source: Chat",
+  "skyblockshortcuts.settings.mining_source_timer": "Ready source: Timer (Beta)",
   "skyblockshortcuts.mining.ready": "Ready",
   "skyblockshortcuts.mining.unknown": "Unknown",
   "skyblockshortcuts.mining.ready_title": "%s Ready!",

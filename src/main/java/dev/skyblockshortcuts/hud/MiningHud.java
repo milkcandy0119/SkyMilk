@@ -61,16 +61,20 @@ public final class MiningHud {
                 String heldAbility = loreAbility(held);
                 long duration = heldAbility != null && heldAbility.equalsIgnoreCase(name) ? loreCooldown(held) : 0;
                 endMillis = duration > 0 ? startedMillis + duration : 0;
-            } else if (available.matches() && (available.group(1).equalsIgnoreCase(name) || available.group(1).equalsIgnoreCase(lastUsedName))) {
-                boolean notify = !ready;
-                active = false; ready = true; endMillis = 0;
-                if (notify && ShortcutConfig.get().miningReadyAlert) {
-                    alertName = available.group(1);
-                    alertUntil = System.currentTimeMillis() + 2500;
-                    mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f));
-                }
+            } else if (!ShortcutConfig.get().miningReadyFromTimer && available.matches() && (available.group(1).equalsIgnoreCase(name) || available.group(1).equalsIgnoreCase(lastUsedName))) {
+                markReady(mc, available.group(1));
             }
         });
+    }
+
+    private static void markReady(Minecraft mc, String ability) {
+        boolean notify = !ready;
+        active = false; ready = true; endMillis = 0;
+        if (notify && ShortcutConfig.get().miningReadyAlert) {
+            alertName = ability;
+            alertUntil = System.currentTimeMillis() + 2500;
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f));
+        }
     }
 
     private static boolean isHypixel(Minecraft mc) {
@@ -126,6 +130,9 @@ public final class MiningHud {
                     endMillis = duration > 0 ? startedMillis + duration : 0;
                 }
             }
+        }
+        if (ShortcutConfig.get().miningReadyFromTimer && active && endMillis > 0 && System.currentTimeMillis() >= endMillis) {
+            markReady(mc, lastUsedName);
         }
     }
     public static double scale() { double s = ShortcutConfig.get().miningHudScale; return Double.isFinite(s) ? Math.max(0.5, Math.min(2.5, s)) : 1; }

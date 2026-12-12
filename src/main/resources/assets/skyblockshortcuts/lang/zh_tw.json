@@ -42,6 +42,8 @@
   "skyblockshortcuts.settings.category.mining": "挖礦",
   "skyblockshortcuts.settings.mining": "挖礦技能顯示：%s",
   "skyblockshortcuts.settings.mining_alert": "技能就緒提醒：%s",
+  "skyblockshortcuts.settings.mining_source_chat": "就緒判定：聊天訊息",
+  "skyblockshortcuts.settings.mining_source_timer": "就緒判定：計時器（Beta）",
   "skyblockshortcuts.mining.ready": "就緒",
   "skyblockshortcuts.mining.unknown": "未知",
   "skyblockshortcuts.mining.ready_title": "%s 已就緒！",
