@@ -24,6 +24,11 @@ public final class ShortcutConfig {
     public boolean shortcutFreeLayout = false;
     public boolean slotLockEnabled = true;
     public boolean slotSwapEnabled = true;
+    public boolean miningHudEnabled = true;
+    public boolean miningReadyAlert = true;
+    public double miningHudScale = 1.0;
+    public double miningHudX = 0.40;
+    public double miningHudY = 0.65;
     public double petHudScale = 1.0;
     public double petHudX = 0.65;
     public double petHudY = 0.80;
