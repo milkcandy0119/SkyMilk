@@ -3,6 +3,7 @@ package dev.skyblockshortcuts;
 import dev.skyblockshortcuts.config.ShortcutConfig;
 import dev.skyblockshortcuts.locks.LockControls;
 import dev.skyblockshortcuts.hud.PetHud;
+import dev.skyblockshortcuts.hud.MiningHud;
 import dev.skyblockshortcuts.ui.SettingsScreen;
 import dev.skyblockshortcuts.ui.FreeShortcutControls;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -34,6 +35,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
         LockControls.register(category);
         FreeShortcutControls.register();
         PetHud.register();
+        MiningHud.register();
         openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockshortcuts.settings", InputConstants.KEY_B, category));
         openEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.skyblockshortcuts.open_editor",
@@ -52,6 +54,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             PetHud.tick(client);
+            MiningHud.tick(client);
             while (openSettings.consumeClick()) {
                 if (client.gui.screen() == null) client.gui.setScreen(new SettingsScreen(null));
             }
