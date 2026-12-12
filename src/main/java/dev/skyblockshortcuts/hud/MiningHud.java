@@ -153,7 +153,7 @@ public final class MiningHud {
         ShortcutConfig.get().miningHudScale = next;
         move((int)Math.round(mouseX - (mouseX - ox) * next / old), (int)Math.round(mouseY - (mouseY - oy) * next / old), width, height);
     }
-    /** A hollow, three-pixel-thick clockwise arc around the crosshair. */
+    /** A hollow, five-pixel-thick clockwise arc around the crosshair. */
     private static void drawCooldownRing(GuiGraphicsExtractor g) {
         double progress;
         if (ready) progress = 1.0;
@@ -166,7 +166,7 @@ public final class MiningHud {
         for (int dy = -14; dy <= 14; dy++) {
             for (int dx = -14; dx <= 14; dx++) {
                 int distanceSquared = dx * dx + dy * dy;
-                if (distanceSquared > 14 * 14 || distanceSquared < 11 * 11) continue;
+                if (distanceSquared > 14 * 14 || distanceSquared < 9 * 9) continue;
                 double angle = Math.atan2(dx, -dy);
                 if (angle < 0) angle += 2 * Math.PI;
                 if (angle <= progress * 2 * Math.PI) g.fill(centerX + dx, centerY + dy, centerX + dx + 1, centerY + dy + 1, color);
