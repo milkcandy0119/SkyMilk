@@ -37,9 +37,9 @@ public final class MiningHud {
                 Identifier.fromNamespaceAndPath("skyblockshortcuts", "mining_hud"), (g, tick) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null || !isHypixel(mc) || mc.gui.screen() instanceof HudLayoutScreen) return;
-            if (ShortcutConfig.get().miningHudEnabled && isMiningTool(mc.player.getMainHandItem())) {
-                draw(g, x(g.guiWidth()), y(g.guiHeight()), false);
-                drawCooldownRing(g);
+            if (isMiningTool(mc.player.getMainHandItem())) {
+                if (ShortcutConfig.get().miningHudEnabled) draw(g, x(g.guiWidth()), y(g.guiHeight()), false);
+                if (ShortcutConfig.get().miningRingEnabled) drawCooldownRing(g);
             }
             if (ShortcutConfig.get().miningReadyAlert && System.currentTimeMillis() < alertUntil) {
                 g.pose().pushMatrix(); g.pose().translate(g.guiWidth() / 2.0f, g.guiHeight() / 2.0f - 35); g.pose().scale(2.0f);

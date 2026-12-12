@@ -41,6 +41,7 @@
   "skyblockshortcuts.settings.category.pet": "寵物資訊",
   "skyblockshortcuts.settings.category.mining": "挖礦",
   "skyblockshortcuts.settings.mining": "挖礦技能顯示：%s",
+  "skyblockshortcuts.settings.mining_ring": "準心冷卻圓環：%s",
   "skyblockshortcuts.settings.mining_alert": "技能就緒提醒：%s",
   "skyblockshortcuts.settings.mining_source_chat": "就緒判定：聊天訊息",
   "skyblockshortcuts.settings.mining_source_timer": "就緒判定：計時器（Beta）",

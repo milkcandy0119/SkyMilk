@@ -25,6 +25,7 @@ public final class ShortcutConfig {
     public boolean slotLockEnabled = true;
     public boolean slotSwapEnabled = true;
     public boolean miningHudEnabled = true;
+    public boolean miningRingEnabled = true;
     public boolean miningReadyAlert = true;
     public boolean miningReadyFromTimer = false;
     public double miningHudScale = 1.0;
