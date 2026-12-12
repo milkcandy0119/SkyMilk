@@ -1,0 +1,101 @@
+package dev.skyblockshortcuts.hud;
+
+import dev.skyblockshortcuts.config.ShortcutConfig;
+import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.monster.Enemy;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
+public final class ExtraHud {
+    private static final long TIMEOUT = 3000;
+    private static final Identifier SOUND = Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra");
+    private static final Identifier[] FRAMES = new Identifier[27];
+    private static final List<Picture> PICTURES = new ArrayList<>();
+    private static int combo;
+    private static long lastAction;
+    private static Object previousLevel;
+    private static Loop music;
+    private record Picture(float x, float y, float size, float angle, long created) {}
+    private ExtraHud() {}
+
+    public static void register() {
+        for (int i = 0; i < FRAMES.length; i++) FRAMES[i] = Identifier.fromNamespaceAndPath("skyblockshortcuts", String.format(java.util.Locale.ROOT, "textures/extra/frame_%02d.png", i));
+        ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> hit());
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (player == Minecraft.getInstance().player && entity instanceof Enemy) hit();
+            return InteractionResult.PASS;
+        });
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_hud"), (g, tick) -> render(g));
+    }
+
+    private static void hit() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ShortcutConfig.get().extraEnabled || mc.player == null || mc.level == null) return;
+        long now = System.currentTimeMillis();
+        if (combo != 0 && now - lastAction >= TIMEOUT) reset(mc);
+        lastAction = now;
+        combo++;
+        if (combo == 10) {
+            music = new Loop();
+            mc.getSoundManager().play(music);
+        }
+        if (combo > 10 && combo % 5 == 0) {
+            var r = ThreadLocalRandom.current();
+            PICTURES.add(new Picture((float)r.nextDouble(0.12, 0.88), (float)r.nextDouble(0.12, 0.82),
+                    (float)r.nextDouble(0.12, 0.30), (float)r.nextDouble(-Math.PI, Math.PI), now));
+        }
+    }
+
+    public static void tick(Minecraft mc) {
+        if (mc.level != previousLevel) { reset(mc); previousLevel = mc.level; }
+        if (combo > 0 && (!ShortcutConfig.get().extraEnabled || mc.player == null || mc.level == null || System.currentTimeMillis() - lastAction >= TIMEOUT)) reset(mc);
+    }
+    private static void reset(Minecraft mc) {
+        combo = 0; lastAction = 0; PICTURES.clear();
+        if (music != null) { mc.getSoundManager().stop(music); music = null; }
+    }
+    private static void render(GuiGraphicsExtractor g) {
+        if (!ShortcutConfig.get().extraEnabled || combo == 0) return;
+        long now = System.currentTimeMillis();
+        for (Picture picture : PICTURES) {
+            int frame = (int)((now - picture.created()) / 100 % FRAMES.length);
+            int size = Math.max(24, Math.round(g.guiHeight() * picture.size()));
+            g.pose().pushMatrix();
+            g.pose().translate(g.guiWidth() * picture.x(), g.guiHeight() * picture.y());
+            g.pose().rotate(picture.angle());
+            g.blit(RenderPipelines.GUI_TEXTURED, FRAMES[frame], -size / 2, -size / 2, 0, 0, size, size, 256, 256, 256, 256);
+            g.pose().popMatrix();
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(g.guiWidth() / 2.0f, g.guiHeight() / 2.0f + 30);
+        g.pose().scale(1.5f);
+        g.centeredText(Minecraft.getInstance().font, Component.literal(combo + " 連擊"), 0, 0, 0xFFFFD955);
+        g.pose().popMatrix();
+    }
+
+    private static final class Loop extends AbstractTickableSoundInstance {
+        Loop() {
+            super(SoundEvent.createVariableRangeEvent(SOUND), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
+            looping = true; relative = true; attenuation = SoundInstance.Attenuation.NONE;
+            volume = (float)Math.max(0, Math.min(1, ShortcutConfig.get().extraVolume));
+        }
+        @Override public boolean canStartSilent() { return true; }
+        @Override public void tick() { volume = (float)Math.max(0, Math.min(1, ShortcutConfig.get().extraVolume)); }
+    }
+}
