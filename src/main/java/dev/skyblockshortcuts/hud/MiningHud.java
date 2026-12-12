@@ -162,7 +162,7 @@ public final class MiningHud {
         } else return;
         if (progress <= 0) return;
         int centerX = g.guiWidth() / 2, centerY = g.guiHeight() / 2;
-        int color = ready ? 0xFF55FF55 : 0xFFFF5555;
+        int color = ready ? 0xFF35B85A : 0xFFD43D3D;
         for (int dy = -14; dy <= 14; dy++) {
             for (int dx = -14; dx <= 14; dx++) {
                 int distanceSquared = dx * dx + dy * dy;
