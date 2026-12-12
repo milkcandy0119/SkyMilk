@@ -25,8 +25,8 @@ public final class MiningHud {
     private static final Pattern USED = Pattern.compile("^You used your (.+?) Pickaxe Ability!$");
     private static final Pattern SELECTED = Pattern.compile("^You selected (.+?) as your Pickaxe Ability\\.$");
     private static final Pattern READY = Pattern.compile("^(.+?) is now available!$");
-    private static String name;
-    private static long endMillis, alertUntil;
+    private static String name, lastUsedName, alertName;
+    private static long endMillis, startedMillis, alertUntil, selectedUntil;
     private static boolean active, ready;
     private static Object connection;
 
@@ -40,7 +40,7 @@ public final class MiningHud {
             if (ShortcutConfig.get().miningHudEnabled && isMiningTool(mc.player.getMainHandItem())) draw(g, x(g.guiWidth()), y(g.guiHeight()), false);
             if (ShortcutConfig.get().miningReadyAlert && System.currentTimeMillis() < alertUntil) {
                 g.pose().pushMatrix(); g.pose().translate(g.guiWidth() / 2.0f, g.guiHeight() / 2.0f - 35); g.pose().scale(2.0f);
-                g.centeredText(mc.font, Component.translatable("skyblockshortcuts.mining.ready_title", name == null ? "Pickaxe Ability" : name), 0, 0, 0xFFFFD45A);
+                g.centeredText(mc.font, Component.translatable("skyblockshortcuts.mining.ready_title", alertName), 0, 0, 0xFFFFD45A);
                 g.pose().popMatrix();
             }
         });
@@ -51,15 +51,22 @@ public final class MiningHud {
             var selected = SELECTED.matcher(text);
             var used = USED.matcher(text);
             var available = READY.matcher(text);
-            if (selected.matches()) { name = selected.group(1); }
+            if (selected.matches()) {
+                name = selected.group(1); selectedUntil = System.currentTimeMillis() + 5000;
+                if (active) endMillis = 0;
+            }
             else if (used.matches()) {
-                name = used.group(1); active = true; ready = false;
-                long duration = mc.player == null ? 0 : loreCooldown(mc.player.getMainHandItem());
-                endMillis = duration > 0 ? System.currentTimeMillis() + duration : 0;
-            } else if (available.matches() && name != null && available.group(1).equalsIgnoreCase(name)) {
+                name = used.group(1); lastUsedName = name; active = true; ready = false;
+                startedMillis = System.currentTimeMillis(); selectedUntil = 0;
+                ItemStack held = mc.player == null ? ItemStack.EMPTY : mc.player.getMainHandItem();
+                String heldAbility = loreAbility(held);
+                long duration = heldAbility != null && heldAbility.equalsIgnoreCase(name) ? loreCooldown(held) : 0;
+                endMillis = duration > 0 ? startedMillis + duration : 0;
+            } else if (available.matches() && (available.group(1).equalsIgnoreCase(name) || available.group(1).equalsIgnoreCase(lastUsedName))) {
                 boolean notify = !ready;
                 active = false; ready = true; endMillis = 0;
                 if (notify && ShortcutConfig.get().miningReadyAlert) {
+                    alertName = available.group(1);
                     alertUntil = System.currentTimeMillis() + 2500;
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f));
                 }
@@ -107,12 +114,19 @@ public final class MiningHud {
         return 0;
     }
     public static void tick(Minecraft mc) {
-        if (mc.getConnection() != connection) { connection = mc.getConnection(); name = null; active = false; ready = false; endMillis = 0; alertUntil = 0; }
+        if (mc.getConnection() != connection) { connection = mc.getConnection(); name = null; lastUsedName = null; alertName = null; active = false; ready = false; startedMillis = 0; endMillis = 0; alertUntil = 0; selectedUntil = 0; }
         if (mc.player == null || !isHypixel(mc)) return;
         ItemStack held = mc.player.getMainHandItem();
         if (isMiningTool(held)) {
             String found = loreAbility(held);
-            if (found != null) name = found;
+            if (found != null && (System.currentTimeMillis() >= selectedUntil || found.equalsIgnoreCase(name))) {
+                name = found;
+                selectedUntil = 0;
+                if (active) {
+                    long duration = loreCooldown(held);
+                    endMillis = duration > 0 ? startedMillis + duration : 0;
+                }
+            }
         }
     }
     public static double scale() { double s = ShortcutConfig.get().miningHudScale; return Double.isFinite(s) ? Math.max(0.5, Math.min(2.5, s)) : 1; }
