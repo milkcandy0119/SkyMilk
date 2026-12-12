@@ -12,6 +12,7 @@ English | [繁體中文](README.md)
 - Lock player inventory slots to prevent movement and dropping, or bind a hotbar slot to an inventory or vanilla armor slot for quick swaps.
 - Show the active pet, held item and experience; move and resize the display, and manage features in the settings.
 - Show the mining ability cooldown while holding a pickaxe or drill, with an optional ready notification and sound.
+- A hollow ring around the crosshair fills as the mining ability cools down.
 
 ## Usage
 

@@ -37,7 +37,10 @@ public final class MiningHud {
                 Identifier.fromNamespaceAndPath("skyblockshortcuts", "mining_hud"), (g, tick) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null || !isHypixel(mc) || mc.gui.screen() instanceof HudLayoutScreen) return;
-            if (ShortcutConfig.get().miningHudEnabled && isMiningTool(mc.player.getMainHandItem())) draw(g, x(g.guiWidth()), y(g.guiHeight()), false);
+            if (ShortcutConfig.get().miningHudEnabled && isMiningTool(mc.player.getMainHandItem())) {
+                draw(g, x(g.guiWidth()), y(g.guiHeight()), false);
+                drawCooldownRing(g);
+            }
             if (ShortcutConfig.get().miningReadyAlert && System.currentTimeMillis() < alertUntil) {
                 g.pose().pushMatrix(); g.pose().translate(g.guiWidth() / 2.0f, g.guiHeight() / 2.0f - 35); g.pose().scale(2.0f);
                 g.centeredText(mc.font, Component.translatable("skyblockshortcuts.mining.ready_title", alertName), 0, 0, 0xFFFFD45A);
@@ -149,6 +152,26 @@ public final class MiningHud {
         double next = Math.max(0.5, Math.min(2.5, Math.round((old + step * 0.1) * 10.0) / 10.0));
         ShortcutConfig.get().miningHudScale = next;
         move((int)Math.round(mouseX - (mouseX - ox) * next / old), (int)Math.round(mouseY - (mouseY - oy) * next / old), width, height);
+    }
+    /** A hollow, three-pixel-thick clockwise arc around the crosshair. */
+    private static void drawCooldownRing(GuiGraphicsExtractor g) {
+        double progress;
+        if (ready) progress = 1.0;
+        else if (active && endMillis > startedMillis) {
+            progress = Math.max(0.0, Math.min(1.0, (System.currentTimeMillis() - startedMillis) / (double)(endMillis - startedMillis)));
+        } else return;
+        if (progress <= 0) return;
+        int centerX = g.guiWidth() / 2, centerY = g.guiHeight() / 2;
+        int color = ready ? 0xFF55FF55 : 0xFFFF5555;
+        for (int dy = -14; dy <= 14; dy++) {
+            for (int dx = -14; dx <= 14; dx++) {
+                int distanceSquared = dx * dx + dy * dy;
+                if (distanceSquared > 14 * 14 || distanceSquared < 11 * 11) continue;
+                double angle = Math.atan2(dx, -dy);
+                if (angle < 0) angle += 2 * Math.PI;
+                if (angle <= progress * 2 * Math.PI) g.fill(centerX + dx, centerY + dy, centerX + dx + 1, centerY + dy + 1, color);
+            }
+        }
     }
     public static void draw(GuiGraphicsExtractor g, int x, int y, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
