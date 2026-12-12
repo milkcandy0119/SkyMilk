@@ -53,7 +53,6 @@ public final class MiningHud {
             var available = READY.matcher(text);
             if (selected.matches()) {
                 name = selected.group(1); selectedUntil = System.currentTimeMillis() + 5000;
-                if (active) endMillis = 0;
             }
             else if (used.matches()) {
                 name = used.group(1); lastUsedName = name; active = true; ready = false;
@@ -122,7 +121,7 @@ public final class MiningHud {
             if (found != null && (System.currentTimeMillis() >= selectedUntil || found.equalsIgnoreCase(name))) {
                 name = found;
                 selectedUntil = 0;
-                if (active) {
+                if (active && endMillis == 0 && found.equalsIgnoreCase(lastUsedName)) {
                     long duration = loreCooldown(held);
                     endMillis = duration > 0 ? startedMillis + duration : 0;
                 }
@@ -156,7 +155,8 @@ public final class MiningHud {
             long seconds = (endMillis - System.currentTimeMillis() + 999) / 1000;
             value = String.format(Locale.ROOT, "~%02d:%02d", seconds / 60, seconds % 60);
         } else value = Component.translatable("skyblockshortcuts.mining.unknown").getString();
-        g.text(mc.font, Component.literal(label + ": " + value), 0, 0, 0xFFFFFFFF);
+        int color = preview || active ? 0xFFFF5555 : ready ? 0xFF55FF55 : 0xFFAAAAAA;
+        g.text(mc.font, Component.literal(label + ": " + value), 0, 0, color);
         g.pose().popMatrix();
     }
 }
