@@ -31,6 +31,7 @@ public final class ShortcutConfig {
     public boolean miningReadyFromTimer = false;
     public boolean extraEnabled = false;
     public double extraVolume = 0.5;
+    public int extraPreviousSong = -1;
     public double miningHudScale = 1.0;
     public double miningHudX = 0.40;
     public double miningHudY = 0.65;
