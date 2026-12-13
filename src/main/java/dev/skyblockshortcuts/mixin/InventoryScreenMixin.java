@@ -6,6 +6,7 @@ import dev.skyblockshortcuts.config.ShortcutEntry;
 import dev.skyblockshortcuts.config.ShortcutLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import dev.skyblockshortcuts.ui.ShortcutIconButton;
+import dev.skyblockshortcuts.ui.ShortcutPageControl;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
@@ -30,9 +31,12 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
     private void skyblockshortcuts$addShortcutButtons(CallbackInfo ci) {
         if (!ShortcutConfig.get().shortcutsEnabled) return;
         var config = ShortcutConfig.get();
+        if (config.showShortcutControls || SkyBlockShortcutsClient.editing || config.pageCount() > 1) {
+            addRenderableWidget(new ShortcutPageControl(leftPos + 178, topPos + 178, (InventoryScreen)(Object)this));
+        }
         for (int index = 0; index < ShortcutConfig.MAX_SHORTCUTS; index++) {
             ShortcutEntry entry = config.at(index);
-            if (config.shortcutFreeLayout) {
+            if (config.isFreeLayout()) {
                 if (entry == null) continue;
                 int x = entry.freeX != null ? entry.freeX : ShortcutLayout.gridX(index);
                 int y = entry.freeY != null ? entry.freeY : ShortcutLayout.gridY(index);
@@ -48,9 +52,9 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
                     .bounds(leftPos - 46, editY, 42, 20).build());
         }
         if (SkyBlockShortcutsClient.editing) {
-            addRenderableWidget(Button.builder(Component.translatable(config.shortcutFreeLayout ? "skyblockshortcuts.shortcut_layout.free" : "skyblockshortcuts.shortcut_layout.fixed"), button -> {
+            addRenderableWidget(Button.builder(Component.translatable(config.isFreeLayout() ? "skyblockshortcuts.shortcut_layout.free" : "skyblockshortcuts.shortcut_layout.fixed"), button -> {
                 InventoryScreen parent = (InventoryScreen)(Object)this;
-                boolean free = !config.shortcutFreeLayout;
+                boolean free = !config.isFreeLayout();
                 minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
                     if (confirmed) {
                         if (config.switchShortcutLayout(free)) ShortcutConfig.save();
@@ -74,6 +78,11 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
             }).tooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.mode", tooltipModeLabel())))
                     .bounds(leftPos - 44, topPos - 22, 42, 20).build());
         }
+    }
+
+    @Override public void onClose() {
+        SkyBlockShortcutsClient.finishEditing();
+        super.onClose();
     }
 
     private static Component tooltipModeLabel() {

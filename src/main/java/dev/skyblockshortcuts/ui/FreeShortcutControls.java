@@ -17,14 +17,15 @@ public final class FreeShortcutControls {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof InventoryScreen inventory)) return;
             ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, horizontal, vertical) -> {
-                if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().shortcutsEnabled || !ShortcutConfig.get().shortcutFreeLayout) return true;
+                if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().shortcutsEnabled || !ShortcutConfig.get().isFreeLayout()) return true;
                 var button = s.children().stream().filter(ShortcutIconButton.class::isInstance).map(ShortcutIconButton.class::cast)
                         .filter(candidate -> candidate.isMouseOver(x, y)).findFirst().orElse(null);
                 return button == null || !button.resizeFree(vertical);
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 var config = ShortcutConfig.get();
-                if (!config.shortcutsEnabled || !config.shortcutFreeLayout || !SkyBlockShortcutsClient.editing) return true;
+                if (!config.shortcutsEnabled || !config.isFreeLayout() || !SkyBlockShortcutsClient.editing) return true;
+                if (screen.getChildAt(event.x(), event.y()).orElse(null) instanceof ShortcutPageControl) return true;
                 if (event.button() == InputConstants.MOUSE_BUTTON_LEFT || event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                     // In edit mode, let the user pick up our shortcut even when another widget overlaps it.
                     var button = screen.children().stream().filter(ShortcutIconButton.class::isInstance).map(ShortcutIconButton.class::cast)

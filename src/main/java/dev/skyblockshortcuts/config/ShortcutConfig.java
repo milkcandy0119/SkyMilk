@@ -14,6 +14,7 @@ import java.util.List;
 
 public final class ShortcutConfig {
     public static final int MAX_SHORTCUTS = 32;
+    public static final int MAX_PAGES = 5;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("skyblock-shortcuts.json");
     private static ShortcutConfig instance = new ShortcutConfig();
@@ -38,6 +39,9 @@ public final class ShortcutConfig {
     public double petHudY = 0.80;
 
     public List<ShortcutEntry> shortcuts = new ArrayList<>();
+    public List<List<ShortcutEntry>> additionalShortcutPages = new ArrayList<>();
+    public List<Boolean> additionalFreeLayouts = new ArrayList<>();
+    private transient int currentPage;
     public enum TooltipMode { BOTH, NAME, COMMAND }
     public TooltipMode tooltipMode = TooltipMode.BOTH;
 
@@ -57,13 +61,54 @@ public final class ShortcutConfig {
         return instance;
     }
 
+    public int page() { return currentPage; }
+    public int pageCount() { return 1 + additionalShortcutPages.size(); }
+    public boolean isFreeLayout() { return currentPage == 0 ? shortcutFreeLayout : Boolean.TRUE.equals(additionalFreeLayouts.get(currentPage - 1)); }
+    private List<ShortcutEntry> currentShortcuts() {
+        return currentPage == 0 ? shortcuts : additionalShortcutPages.get(currentPage - 1);
+    }
+    public boolean previousPage() {
+        if (currentPage == 0) return false;
+        currentPage--; return true;
+    }
+    public boolean nextPage(boolean create) {
+        if (currentPage + 1 < pageCount()) { currentPage++; return true; }
+        if (!create || pageCount() >= MAX_PAGES) return false;
+        additionalShortcutPages.add(new ArrayList<>()); additionalFreeLayouts.add(false); currentPage++; return true;
+    }
+    /** Drops only pages with no entries, retaining one empty page if necessary. */
+    public void removeEmptyPages() {
+        List<List<ShortcutEntry>> all = new ArrayList<>();
+        all.add(shortcuts); all.addAll(additionalShortcutPages);
+        List<Boolean> modes = new ArrayList<>();
+        modes.add(shortcutFreeLayout); modes.addAll(additionalFreeLayouts);
+        int selected = currentPage;
+        List<List<ShortcutEntry>> kept = new ArrayList<>();
+        List<Boolean> keptModes = new ArrayList<>();
+        int newPage = 0;
+        for (int i = 0; i < all.size(); i++) {
+            List<ShortcutEntry> page = all.get(i);
+            if (page.stream().noneMatch(java.util.Objects::nonNull)) continue;
+            if (i <= selected) newPage = kept.size();
+            kept.add(page);
+            keptModes.add(modes.get(i));
+        }
+        if (kept.isEmpty()) { kept.add(new ArrayList<>()); keptModes.add(modes.get(selected)); }
+        shortcuts = kept.get(0);
+        additionalShortcutPages = new ArrayList<>(kept.subList(1, kept.size()));
+        shortcutFreeLayout = keptModes.get(0);
+        additionalFreeLayouts = new ArrayList<>(keptModes.subList(1, keptModes.size()));
+        currentPage = Math.min(newPage, kept.size() - 1);
+    }
     public ShortcutEntry at(int slot) {
-        return slot < shortcuts.size() ? shortcuts.get(slot) : null;
+        List<ShortcutEntry> page = currentShortcuts();
+        return slot >= 0 && slot < page.size() ? page.get(slot) : null;
     }
 
     public void set(int slot, ShortcutEntry entry) {
-        while (shortcuts.size() <= slot) shortcuts.add(null);
-        shortcuts.set(slot, entry);
+        List<ShortcutEntry> page = currentShortcuts();
+        while (page.size() <= slot) page.add(null);
+        page.set(slot, entry);
     }
 
     public int firstAvailableSlot() {
@@ -73,14 +118,16 @@ public final class ShortcutConfig {
 
     /** Converts only the layout; no shortcut entries are deleted. */
     public boolean switchShortcutLayout(boolean free) {
-        if (shortcutFreeLayout == free) return true;
-        if (free) ShortcutLayout.toFree(shortcuts);
+        if (isFreeLayout() == free) return true;
+        if (free) ShortcutLayout.toFree(currentShortcuts());
         else {
-            List<ShortcutEntry> ordered = ShortcutLayout.toFixed(shortcuts);
+            List<ShortcutEntry> ordered = ShortcutLayout.toFixed(currentShortcuts());
             if (ordered == null) return false;
-            shortcuts = ordered;
+            if (currentPage == 0) shortcuts = ordered;
+            else additionalShortcutPages.set(currentPage - 1, ordered);
         }
-        shortcutFreeLayout = free;
+        if (currentPage == 0) shortcutFreeLayout = free;
+        else additionalFreeLayouts.set(currentPage - 1, free);
         return true;
     }
 
@@ -93,6 +140,11 @@ public final class ShortcutConfig {
         try {
             instance = GSON.fromJson(Files.readString(PATH, StandardCharsets.UTF_8), ShortcutConfig.class);
             if (instance == null || instance.shortcuts == null) instance = new ShortcutConfig();
+            if (instance.additionalShortcutPages == null) instance.additionalShortcutPages = new ArrayList<>();
+            instance.additionalShortcutPages.replaceAll(page -> page == null ? new ArrayList<>() : page);
+            if (instance.additionalFreeLayouts == null) instance.additionalFreeLayouts = new ArrayList<>();
+            while (instance.additionalFreeLayouts.size() < instance.additionalShortcutPages.size()) instance.additionalFreeLayouts.add(false);
+            if (instance.additionalFreeLayouts.size() > instance.additionalShortcutPages.size()) instance.additionalFreeLayouts = new ArrayList<>(instance.additionalFreeLayouts.subList(0, instance.additionalShortcutPages.size()));
         } catch (Exception exception) {
             SkyBlockShortcutsClient.LOGGER.warning("Could not read skyblock-shortcuts.json: " + exception.getMessage());
             instance = new ShortcutConfig();

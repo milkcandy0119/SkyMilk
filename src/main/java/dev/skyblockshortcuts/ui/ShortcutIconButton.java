@@ -38,7 +38,7 @@ public final class ShortcutIconButton extends AbstractWidget {
     }
 
     private static int buttonSize(ShortcutEntry entry) {
-        return entry != null && ShortcutConfig.get().shortcutFreeLayout ? ShortcutLayout.size(entry.freeScale) : 20;
+        return entry != null && ShortcutConfig.get().isFreeLayout() ? ShortcutLayout.size(entry.freeScale) : 20;
     }
 
     public void refreshTooltip() {
@@ -46,7 +46,7 @@ public final class ShortcutIconButton extends AbstractWidget {
             setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.tooltip.empty")));
             return;
         }
-        if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().shortcutFreeLayout) {
+        if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().isFreeLayout()) {
             setTooltip(Tooltip.create(Component.translatable("skyblockshortcuts.shortcut_layout.free_hint")));
             return;
         }
@@ -72,7 +72,7 @@ public final class ShortcutIconButton extends AbstractWidget {
             graphics.item(IconResolver.resolve(entry.icon), 2, 2);
             graphics.pose().popMatrix();
         } else graphics.outline(getX(), getY(), width, height, 0xFFAAAAAA);
-        if (dragging && entry != null && !ShortcutConfig.get().shortcutFreeLayout) {
+        if (dragging && entry != null && !ShortcutConfig.get().isFreeLayout()) {
             graphics.nextStratum();
             graphics.fill(mouseX - 10, mouseY - 10, mouseX + 10, mouseY + 10, 0xB0606060);
             graphics.item(IconResolver.resolve(entry.icon), mouseX - 8, mouseY - 8);
@@ -89,7 +89,7 @@ public final class ShortcutIconButton extends AbstractWidget {
             startLeft = getX();
             startTop = getY();
             dragging = false;
-        } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT && entry != null && ShortcutConfig.get().shortcutFreeLayout) {
+        } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT && entry != null && ShortcutConfig.get().isFreeLayout()) {
             Minecraft.getInstance().gui.setScreen(new ShortcutEditorScreen(parent, slot));
         } else if (mouseEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT && entry != null) {
             Minecraft client = Minecraft.getInstance();
@@ -107,7 +107,7 @@ public final class ShortcutIconButton extends AbstractWidget {
     protected void onDrag(MouseButtonEvent event, double dx, double dy) {
         if (!SkyBlockShortcutsClient.editing || entry == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
         if (Math.hypot(event.x() - startX, event.y() - startY) >= 4) dragging = true;
-        if (dragging && ShortcutConfig.get().shortcutFreeLayout) {
+        if (dragging && ShortcutConfig.get().isFreeLayout()) {
             setX(Math.max(0, Math.min(Math.max(0, parent.width - width), startLeft + (int)Math.round(event.x() - startX))));
             setY(Math.max(0, Math.min(Math.max(0, parent.height - height), startTop + (int)Math.round(event.y() - startY))));
         }
@@ -116,7 +116,7 @@ public final class ShortcutIconButton extends AbstractWidget {
     @Override
     public void onRelease(MouseButtonEvent event) {
         if (!SkyBlockShortcutsClient.editing || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
-        if (ShortcutConfig.get().shortcutFreeLayout) {
+        if (ShortcutConfig.get().isFreeLayout()) {
             if (dragging && entry != null) {
                 var bounds = (ContainerScreenAccessor) parent;
                 entry.freeX = getX() - bounds.skyblockshortcuts$getLeft();
@@ -144,7 +144,7 @@ public final class ShortcutIconButton extends AbstractWidget {
 
     /** Called only by the inventory's scroll hook when this widget is under the cursor. */
     public boolean resizeFree(double amount) {
-        if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().shortcutFreeLayout || entry == null || dragging || amount == 0) return false;
+        if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().isFreeLayout() || entry == null || dragging || amount == 0) return false;
         int oldSize = width;
         double next = Math.max(0.5, Math.min(3.0, Math.round((ShortcutLayout.scale(entry.freeScale) + Math.signum(amount) * 0.1) * 10.0) / 10.0));
         entry.freeScale = next;
