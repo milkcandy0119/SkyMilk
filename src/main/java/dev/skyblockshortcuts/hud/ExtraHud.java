@@ -27,8 +27,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class ExtraHud {
     private static final long TIMEOUT = 3000;
     private static final int MAX_PICTURES = 10;
-    private static final Identifier SOUND = Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra");
-    private static final Identifier[] FRAMES = new Identifier[27];
+    private static final Identifier[] SOUNDS = {
+            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra"),
+            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_2")
+    };
+    private static final int[] FRAME_COUNTS = {27, 64, 70, 70, 70, 3};
+    private static final Identifier[][] FRAMES = new Identifier[FRAME_COUNTS.length][];
     private static final List<Picture> PICTURES = new ArrayList<>();
     private static final Map<BlockPos, Target> TARGETS = new HashMap<>();
     private static final Map<BlockPos, Long> RECENT_BREAKS = new HashMap<>();
@@ -38,12 +42,19 @@ public final class ExtraHud {
     private static int tintFrom, tintTo;
     private static Object previousLevel;
     private static Loop music;
-    private record Picture(float x, float y, float size, float angle, long created) {}
+    private record Picture(float x, float y, float size, float angle, long created, int animation) {}
     private record Target(BlockState state, long time) {}
     private ExtraHud() {}
 
     public static void register() {
-        for (int i = 0; i < FRAMES.length; i++) FRAMES[i] = Identifier.fromNamespaceAndPath("skyblockshortcuts", String.format(java.util.Locale.ROOT, "textures/extra/frame_%02d.png", i));
+        for (int animation = 0; animation < FRAMES.length; animation++) {
+            FRAMES[animation] = new Identifier[FRAME_COUNTS[animation]];
+            for (int frame = 0; frame < FRAMES[animation].length; frame++) {
+                String path = animation == 0 ? String.format(Locale.ROOT, "textures/extra/frame_%02d.png", frame)
+                        : String.format(Locale.ROOT, "textures/extra/animation_%d/frame_%03d.png", animation, frame);
+                FRAMES[animation][frame] = Identifier.fromNamespaceAndPath("skyblockshortcuts", path);
+            }
+        }
         ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> mined(pos));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_hud"), (g, tick) -> render(g));
@@ -93,14 +104,18 @@ public final class ExtraHud {
         combo++;
         if (combo == 10) {
             tintFrom = randomColor(); tintTo = randomColor(); tintStart = now;
-            music = new Loop();
+            int previous = ShortcutConfig.get().extraPreviousSong;
+            int song = previous == 0 || previous == 1 ? 1 - previous : ThreadLocalRandom.current().nextInt(SOUNDS.length);
+            ShortcutConfig.get().extraPreviousSong = song;
+            ShortcutConfig.save();
+            music = new Loop(song);
             mc.getSoundManager().play(music);
         }
         if (combo > 10 && combo % 5 == 0) {
             var r = ThreadLocalRandom.current();
             if (PICTURES.size() >= MAX_PICTURES) PICTURES.remove(0);
             PICTURES.add(new Picture((float)r.nextDouble(0.12, 0.88), (float)r.nextDouble(0.12, 0.82),
-                    (float)r.nextDouble(0.12, 0.30), (float)r.nextDouble(-Math.PI, Math.PI), now));
+                    (float)r.nextDouble(0.12, 0.30), (float)r.nextDouble(-Math.PI, Math.PI), now, r.nextInt(FRAMES.length)));
         }
     }
 
@@ -128,12 +143,14 @@ public final class ExtraHud {
             g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x35000000 | red << 16 | green << 8 | blue);
         }
         for (Picture picture : PICTURES) {
-            int frame = (int)((now - picture.created()) / 100 % FRAMES.length);
+            Identifier[] frames = FRAMES[picture.animation()];
+            int frame = (int)((now - picture.created()) / 100 % frames.length);
             int size = Math.max(24, Math.round(g.guiHeight() * picture.size()));
+            int textureSize = picture.animation() == 0 ? 256 : 128;
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() * picture.x(), g.guiHeight() * picture.y());
             g.pose().rotate(picture.angle());
-            g.blit(RenderPipelines.GUI_TEXTURED, FRAMES[frame], -size / 2, -size / 2, 0, 0, size, size, 256, 256, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, frames[frame], -size / 2, -size / 2, 0, 0, size, size, textureSize, textureSize, textureSize, textureSize);
             g.pose().popMatrix();
         }
         g.pose().pushMatrix();
@@ -149,8 +166,8 @@ public final class ExtraHud {
     private static int blend(int from, int to, double t) { return (int)Math.round(from + (to - from) * t); }
 
     private static final class Loop extends AbstractTickableSoundInstance {
-        Loop() {
-            super(SoundEvent.createVariableRangeEvent(SOUND), SoundSource.MASTER, SoundInstance.createUnseededRandom());
+        Loop(int song) {
+            super(SoundEvent.createVariableRangeEvent(SOUNDS[song]), SoundSource.MASTER, SoundInstance.createUnseededRandom());
             looping = true; relative = true; attenuation = SoundInstance.Attenuation.NONE;
             volume = (float)Math.max(0, Math.min(1, ShortcutConfig.get().extraVolume));
         }

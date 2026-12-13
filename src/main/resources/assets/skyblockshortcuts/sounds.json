@@ -3,5 +3,10 @@
     "sounds": [
       { "name": "skyblockshortcuts:extra", "stream": true }
     ]
+  },
+  "extra_2": {
+    "sounds": [
+      { "name": "skyblockshortcuts:extra_2", "stream": true }
+    ]
   }
 }
