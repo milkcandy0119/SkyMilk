@@ -48,7 +48,7 @@ public final class LockControls {
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 if (!event.hasShiftDown() || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
                 // When editing a free-position shortcut, it must win over a linked slot underneath.
-                if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().shortcutFreeLayout
+                if (SkyBlockShortcutsClient.editing && ShortcutConfig.get().isFreeLayout()
                         && s.children().stream().anyMatch(child -> child instanceof ShortcutIconButton && child.isMouseOver(event.x(), event.y()))) return true;
                 Slot hovered = interaction.slotAt(event.x(), event.y());
                 int index = ItemLocks.playerSlot(hovered);

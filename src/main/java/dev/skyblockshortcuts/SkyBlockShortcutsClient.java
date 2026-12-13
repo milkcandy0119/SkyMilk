@@ -67,9 +67,16 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
     public static void openEditor() {
         Minecraft client = Minecraft.getInstance();
         if (ShortcutConfig.get().shortcutsEnabled && client.gui.screen() instanceof InventoryScreen screen) {
-            editing = !editing;
+            if (editing) finishEditing(); else editing = true;
             client.gui.setScreen(screen);
         }
+    }
+
+    public static void finishEditing() {
+        if (!editing) return;
+        editing = false;
+        ShortcutConfig.get().removeEmptyPages();
+        ShortcutConfig.save();
     }
 
     public static Component title() {
