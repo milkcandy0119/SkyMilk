@@ -8,5 +8,15 @@
     "sounds": [
       { "name": "skyblockshortcuts:extra_2", "stream": true }
     ]
+  },
+  "extra_3": {
+    "sounds": [
+      { "name": "skyblockshortcuts:extra_3", "stream": true }
+    ]
+  },
+  "extra_4": {
+    "sounds": [
+      { "name": "skyblockshortcuts:extra_4", "stream": true }
+    ]
   }
 }

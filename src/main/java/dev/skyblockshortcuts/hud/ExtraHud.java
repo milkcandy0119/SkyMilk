@@ -29,9 +29,11 @@ public final class ExtraHud {
     private static final int MAX_PICTURES = 10;
     private static final Identifier[] SOUNDS = {
             Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra"),
-            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_2")
+            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_2"),
+            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_3"),
+            Identifier.fromNamespaceAndPath("skyblockshortcuts", "extra_4")
     };
-    private static final int[] FRAME_COUNTS = {27, 64, 70, 70, 70, 3};
+    private static final int[] FRAME_COUNTS = {27, 64, 70, 70, 70, 3, 70, 65};
     private static final Identifier[][] FRAMES = new Identifier[FRAME_COUNTS.length][];
     private static final List<Picture> PICTURES = new ArrayList<>();
     private static final Map<BlockPos, Target> TARGETS = new HashMap<>();
@@ -105,7 +107,9 @@ public final class ExtraHud {
         if (combo == 10) {
             tintFrom = randomColor(); tintTo = randomColor(); tintStart = now;
             int previous = ShortcutConfig.get().extraPreviousSong;
-            int song = previous == 0 || previous == 1 ? 1 - previous : ThreadLocalRandom.current().nextInt(SOUNDS.length);
+            boolean validPrevious = previous >= 0 && previous < SOUNDS.length;
+            int song = ThreadLocalRandom.current().nextInt(SOUNDS.length - (validPrevious ? 1 : 0));
+            if (validPrevious && song >= previous) song++;
             ShortcutConfig.get().extraPreviousSong = song;
             ShortcutConfig.save();
             music = new Loop(song);
