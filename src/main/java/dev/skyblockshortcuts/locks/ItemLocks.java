@@ -156,7 +156,9 @@ public final class ItemLocks {
                 }
             }
         }
-        // Collect-all can pull items from locked slots other than the clicked one.
-        return action == ContainerInput.PICKUP_ALL;
+        if (action == ContainerInput.PICKUP_ALL) {
+            return CollectAllGuard.wouldCollectLocked(menu.getCarried(), menu.slots, ItemLocks::isLocked);
+        }
+        return false;
     }
 }

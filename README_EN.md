@@ -32,7 +32,7 @@ English | [繁體中文](README.md)
    The crosshair cooldown ring has its own toggle; the HUD layout editor is at the top of settings.
    Choose either Chat or Timer (Beta) as the ready source. Timer mode displays ready and sends the alert when the estimated countdown finishes, even if the server does not send a ready message. Unreflected cooldown reductions can make this estimate differ from the server; if no cooldown duration is available, it will not automatically become ready.
 
-This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection remains blocked while any slot is locked. Client-side protection cannot prevent server- or other mod-driven changes.
+This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection is blocked if it could collect an item from a locked slot. Client-side protection cannot prevent server- or other mod-driven changes.
 
 Locking and movement/drop protection were tested in an isolated single-player world. Slot binding, swapping and other-mod compatibility have not been tested end to end; test with low-value items first. Follow the [Hypixel modification rules](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications) when using mods.
 
