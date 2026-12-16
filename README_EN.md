@@ -60,6 +60,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
+- **1.13.1** — Fixed item locks unnecessarily blocking double-clicks in NPC shops.
+
 - **1.13.0** — Update.
 
 - **1.12.0** — Added up to five inventory shortcut pages, independent fixed/free layouts, and automatic empty-page cleanup.
