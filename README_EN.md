@@ -60,6 +60,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
+- **1.14.0** — Added `/sm` and `/skymilk` commands to open mod settings.
+
 - **1.13.1** — Fixed item locks unnecessarily blocking double-clicks in NPC shops.
 
 - **1.13.0** — Update.
