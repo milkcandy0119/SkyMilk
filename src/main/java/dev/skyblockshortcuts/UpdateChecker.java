@@ -55,6 +55,10 @@ public final class UpdateChecker {
         pending = null;
         Component link = Component.translatable("skyblockshortcuts.update.link")
                 .withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true).withClickEvent(new ClickEvent.OpenUrl(release.url())));
-        client.player.sendSystemMessage(Component.translatable("skyblockshortcuts.update.available", release.version()).append(link));
+        Component notice = Component.literal("===============================\n")
+                .append(Component.translatable("skyblockshortcuts.update.available", release.version()))
+                .append(link)
+                .append("\n===============================");
+        client.player.sendSystemMessage(notice);
     }
 }
