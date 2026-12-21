@@ -123,14 +123,15 @@ public final class ShortcutConfig {
 
     /** Atomically moves an entry to the current page, swapping an occupied fixed slot. */
     public boolean moveFromPage(int sourcePage, int sourceSlot, int targetSlot, int freeX, int freeY) {
-        if (sourcePage < 0 || sourcePage >= pageCount() || sourcePage == currentPage
+        if (sourcePage < 0 || sourcePage >= pageCount()
                 || sourceSlot < 0 || sourceSlot >= MAX_SHORTCUTS || targetSlot < 0 || targetSlot >= MAX_SHORTCUTS) return false;
         List<ShortcutEntry> source = shortcutsAt(sourcePage), target = currentShortcuts();
         if (sourceSlot >= source.size() || source.get(sourceSlot) == null) return false;
         ShortcutEntry moving = source.get(sourceSlot);
         ShortcutEntry displaced = targetSlot < target.size() ? target.get(targetSlot) : null;
         boolean sourceFree = isFreeLayout(sourcePage), targetFree = isFreeLayout();
-        if (targetFree && displaced != null) return false;
+        boolean sameSlot = sourcePage == currentPage && sourceSlot == targetSlot;
+        if (targetFree && displaced != null && !sameSlot) return false;
         if (displaced != null && sourceFree) {
             displaced.freeX = moving.freeX != null ? moving.freeX : ShortcutLayout.gridX(sourceSlot);
             displaced.freeY = moving.freeY != null ? moving.freeY : ShortcutLayout.gridY(sourceSlot);
@@ -140,6 +141,7 @@ public final class ShortcutConfig {
             moving.freeX = freeX; moving.freeY = freeY;
             if (!sourceFree) moving.freeScale = 1.0;
         }
+        if (sameSlot) return true;
         while (target.size() <= targetSlot) target.add(null);
         target.set(targetSlot, moving);
         source.set(sourceSlot, displaced);

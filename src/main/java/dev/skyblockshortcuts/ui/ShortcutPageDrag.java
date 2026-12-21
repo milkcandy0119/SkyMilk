@@ -23,7 +23,7 @@ public final class ShortcutPageDrag {
     public static void cancel() { active = null; }
 
     /** Returns true when the right click belongs to a shortcut drag. */
-    public static boolean nextPage(InventoryScreen screen, MouseButtonEvent event) {
+    public static boolean changePage(InventoryScreen screen, MouseButtonEvent event) {
         if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT || !SkyBlockShortcutsClient.editing) return false;
         var config = ShortcutConfig.get();
         Drag drag = active;
@@ -35,7 +35,9 @@ public final class ShortcutPageDrag {
             cancel(); return false;
         }
         int oldCount = config.pageCount();
-        if (!config.nextPage(true)) return true;
+        var bounds = (ContainerScreenAccessor)screen;
+        boolean next = event.x() >= bounds.skyblockshortcuts$getLeft() + bounds.skyblockshortcuts$getImageWidth() / 2.0;
+        if (!(next ? config.nextPage(true) : config.previousPage())) return true;
         active = drag;
         if (config.pageCount() != oldCount) ShortcutConfig.save();
         Minecraft.getInstance().gui.setScreen(screen);
@@ -52,7 +54,7 @@ public final class ShortcutPageDrag {
         var config = ShortcutConfig.get();
         int targetSlot = -1, freeX = 0, freeY = 0;
         if (config.isFreeLayout()) {
-            targetSlot = config.firstAvailableSlot();
+            targetSlot = drag.sourcePage() == config.page() ? drag.sourceSlot() : config.firstAvailableSlot();
             if (targetSlot < 0) {
                 if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.sendOverlayMessage(Component.translatable("skyblockshortcuts.layout.full"));
             } else {

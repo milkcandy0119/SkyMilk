@@ -31,7 +31,7 @@ public final class FreeShortcutControls {
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 var config = ShortcutConfig.get();
-                if (ShortcutPageDrag.nextPage(inventory, event)) return false;
+                if (ShortcutPageDrag.changePage(inventory, event)) return false;
                 if (ShortcutPageDrag.activeFor(inventory)) return false;
                 if (!config.shortcutsEnabled || !config.isFreeLayout() || !SkyBlockShortcutsClient.editing) return true;
                 if (screen.getChildAt(event.x(), event.y()).orElse(null) instanceof ShortcutPageControl) return true;
