@@ -9,6 +9,14 @@ public final class PetTabParser {
     private static final Pattern XP = Pattern.compile("^([\\d,.]+[kKmMbB]?\\s*/\\s*[\\d,.]+[kKmMbB]?\\s*XP(?:\\s*\\([^)]*\\))?).*$");
     public record Info(String name, String item, String progress) {}
     private PetTabParser() {}
+    public static boolean noActivePet(List<String> lines) {
+        for (int i = 0; i + 1 < lines.size(); i++) {
+            if (PetMenuParser.plain(lines.get(i)).trim().equalsIgnoreCase("Pet:")) {
+                return PetMenuParser.plain(lines.get(i + 1)).trim().equalsIgnoreCase("No pet active");
+            }
+        }
+        return false;
+    }
     public static Info parse(List<String> lines) {
         int start = -1;
         for (int i = 0; i < lines.size(); i++) if (PetMenuParser.plain(lines.get(i)).trim().equalsIgnoreCase("Pet:")) { start = i + 1; break; }
