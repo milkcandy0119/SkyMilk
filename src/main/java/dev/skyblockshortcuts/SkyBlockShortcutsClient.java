@@ -7,6 +7,7 @@ import dev.skyblockshortcuts.hud.MiningHud;
 import dev.skyblockshortcuts.hud.ExtraHud;
 import dev.skyblockshortcuts.ui.SettingsScreen;
 import dev.skyblockshortcuts.ui.FreeShortcutControls;
+import dev.skyblockshortcuts.ui.ShortcutPageDrag;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -35,6 +36,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ShortcutConfig.load();
+        UpdateChecker.start();
         SkyBlockItemCatalog.load();
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         LockControls.register(category);
@@ -67,6 +69,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
             PetHud.tick(client);
             MiningHud.tick(client);
             ExtraHud.tick(client);
+            UpdateChecker.tick(client);
             if (settingsRequested && !(client.gui.screen() instanceof ChatScreen)) {
                 settingsRequested = false;
                 if (client.player != null) client.gui.setScreen(new SettingsScreen(client.gui.screen()));
@@ -93,6 +96,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
 
     public static void finishEditing() {
         if (!editing) return;
+        ShortcutPageDrag.cancel();
         editing = false;
         ShortcutConfig.get().removeEmptyPages();
         ShortcutConfig.save();

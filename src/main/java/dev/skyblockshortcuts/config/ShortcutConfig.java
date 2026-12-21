@@ -22,6 +22,7 @@ public final class ShortcutConfig {
     public boolean petHudEnabled = true;
     public boolean shortcutsEnabled = true;
     public boolean showShortcutControls = true;
+    public boolean updateNotifications = true;
     public boolean shortcutFreeLayout = false;
     public boolean slotLockEnabled = true;
     public boolean slotSwapEnabled = true;
@@ -65,8 +66,12 @@ public final class ShortcutConfig {
     public int page() { return currentPage; }
     public int pageCount() { return 1 + additionalShortcutPages.size(); }
     public boolean isFreeLayout() { return currentPage == 0 ? shortcutFreeLayout : Boolean.TRUE.equals(additionalFreeLayouts.get(currentPage - 1)); }
+    public boolean isFreeLayout(int page) { return page == 0 ? shortcutFreeLayout : Boolean.TRUE.equals(additionalFreeLayouts.get(page - 1)); }
+    private List<ShortcutEntry> shortcutsAt(int page) {
+        return page == 0 ? shortcuts : additionalShortcutPages.get(page - 1);
+    }
     private List<ShortcutEntry> currentShortcuts() {
-        return currentPage == 0 ? shortcuts : additionalShortcutPages.get(currentPage - 1);
+        return shortcutsAt(currentPage);
     }
     public boolean previousPage() {
         if (currentPage == 0) return false;
@@ -115,6 +120,33 @@ public final class ShortcutConfig {
     public int firstAvailableSlot() {
         for (int i = 0; i < MAX_SHORTCUTS; i++) if (at(i) == null) return i;
         return -1;
+    }
+
+    /** Atomically moves an entry to the current page, swapping an occupied fixed slot. */
+    public boolean moveFromPage(int sourcePage, int sourceSlot, int targetSlot, int freeX, int freeY) {
+        if (sourcePage < 0 || sourcePage >= pageCount()
+                || sourceSlot < 0 || sourceSlot >= MAX_SHORTCUTS || targetSlot < 0 || targetSlot >= MAX_SHORTCUTS) return false;
+        List<ShortcutEntry> source = shortcutsAt(sourcePage), target = currentShortcuts();
+        if (sourceSlot >= source.size() || source.get(sourceSlot) == null) return false;
+        ShortcutEntry moving = source.get(sourceSlot);
+        ShortcutEntry displaced = targetSlot < target.size() ? target.get(targetSlot) : null;
+        boolean sourceFree = isFreeLayout(sourcePage), targetFree = isFreeLayout();
+        boolean sameSlot = sourcePage == currentPage && sourceSlot == targetSlot;
+        if (targetFree && displaced != null && !sameSlot) return false;
+        if (displaced != null && sourceFree) {
+            displaced.freeX = moving.freeX != null ? moving.freeX : ShortcutLayout.gridX(sourceSlot);
+            displaced.freeY = moving.freeY != null ? moving.freeY : ShortcutLayout.gridY(sourceSlot);
+            displaced.freeScale = moving.freeScale != null ? moving.freeScale : 1.0;
+        }
+        if (targetFree) {
+            moving.freeX = freeX; moving.freeY = freeY;
+            if (!sourceFree) moving.freeScale = 1.0;
+        }
+        if (sameSlot) return true;
+        while (target.size() <= targetSlot) target.add(null);
+        target.set(targetSlot, moving);
+        source.set(sourceSlot, displaced);
+        return true;
     }
 
     /** Converts only the layout; no shortcut entries are deleted. */

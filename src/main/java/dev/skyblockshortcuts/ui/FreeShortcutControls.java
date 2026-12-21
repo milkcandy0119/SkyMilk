@@ -7,6 +7,7 @@ import dev.skyblockshortcuts.config.ShortcutEntry;
 import dev.skyblockshortcuts.mixin.ContainerScreenAccessor;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
@@ -14,8 +15,14 @@ import net.minecraft.network.chat.Component;
 public final class FreeShortcutControls {
     private FreeShortcutControls() {}
     public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!(client.gui.screen() instanceof InventoryScreen screen) || !SkyBlockShortcutsClient.editing) ShortcutPageDrag.cancel();
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (!(screen instanceof InventoryScreen inventory)) return;
+            if (!(screen instanceof InventoryScreen inventory)) { ShortcutPageDrag.cancel(); return; }
+            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, tickDelta) -> ShortcutPageDrag.draw(inventory, graphics, mouseX, mouseY));
+            ScreenMouseEvents.allowMouseRelease(screen).register((s, event) -> !ShortcutPageDrag.release(inventory, event));
+            ScreenMouseEvents.allowMouseDrag(screen).register((s, event, dx, dy) -> !ShortcutPageDrag.activeFor(inventory));
             ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, horizontal, vertical) -> {
                 if (!SkyBlockShortcutsClient.editing || !ShortcutConfig.get().shortcutsEnabled || !ShortcutConfig.get().isFreeLayout()) return true;
                 var button = s.children().stream().filter(ShortcutIconButton.class::isInstance).map(ShortcutIconButton.class::cast)
@@ -24,6 +31,8 @@ public final class FreeShortcutControls {
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 var config = ShortcutConfig.get();
+                if (ShortcutPageDrag.changePage(inventory, event)) return false;
+                if (ShortcutPageDrag.activeFor(inventory)) return false;
                 if (!config.shortcutsEnabled || !config.isFreeLayout() || !SkyBlockShortcutsClient.editing) return true;
                 if (screen.getChildAt(event.x(), event.y()).orElse(null) instanceof ShortcutPageControl) return true;
                 if (event.button() == InputConstants.MOUSE_BUTTON_LEFT || event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
