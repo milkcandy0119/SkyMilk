@@ -31,7 +31,6 @@ import java.util.regex.Pattern;
 public final class PetHud {
     public static final int WIDTH = 180, HEIGHT = 41;
     private static Snapshot current;
-    private static Object previousLevel;
     private static Object previousConnection;
     private static String previousProfile;
     private static final PetSelectionIndex<Snapshot> PETS = new PetSelectionIndex<>();
@@ -40,7 +39,6 @@ public final class PetHud {
     private static long pendingUntil;
     private static long awaitTabUntil;
     private static long lastMenuReadAt;
-    private static long lastReadAt;
     private static long lastTabReadAt;
     private static final Pattern SUMMON = Pattern.compile("^(?:You summoned your |Autopet equipped your )(\\[Lvl \\d+\\] .+?)!(?: VIEW RULE)?$");
     private record Snapshot(ItemStack icon, Component name, String item, String progress, String amount, boolean live) {}
@@ -92,7 +90,6 @@ public final class PetHud {
                         ? new Snapshot(new ItemStack(Items.PLAYER_HEAD), displayName, null, null, null, false)
                         : new Snapshot(known.icon(), displayName, known.item(), known.progress(), known.amount(), false);
                 pendingId = null;
-                lastReadAt = System.currentTimeMillis();
             } else if (text.startsWith("You despawned your ")) { current = null; activePetId = null; }
             else if (current != null && text.startsWith("Your pet is now holding ") && text.endsWith(".")) {
                 current = new Snapshot(current.icon(), current.name(), text.substring("Your pet is now holding ".length(), text.length() - 1), current.progress(), current.amount(), current.live());
@@ -119,7 +116,9 @@ public final class PetHud {
         if (client.getConnection() != previousConnection) {
             PETS.clear(); current = null; pendingId = null; activePetId = null; previousProfile = null; previousConnection = client.getConnection();
         }
-        if (client.level != previousLevel) { current = null; previousLevel = client.level; }
+        // Hypixel transfers between worlds without necessarily including the pet in
+        // the new tab list (notably in dungeons). Keep the last known snapshot
+        // until another pet event, profile change, or connection change replaces it.
         if (!isHypixel(client)) return;
         if (System.currentTimeMillis() - lastTabReadAt >= 100) { lastTabReadAt = System.currentTimeMillis(); readTab(client); }
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
@@ -142,7 +141,6 @@ public final class PetHud {
             if (current != null && System.currentTimeMillis() < awaitTabUntil && !PetMenuParser.samePet(current.name().getString(), candidate.name().getString())) continue;
             current = candidate;
             activePetId = meta.uuid();
-            lastReadAt = System.currentTimeMillis();
         }
     }
 
@@ -202,6 +200,11 @@ public final class PetHud {
             previousProfile = profile;
             break;
         }
+        if (System.currentTimeMillis() >= awaitTabUntil && PetTabParser.noActivePet(lines)) {
+            current = null;
+            activePetId = null;
+            return;
+        }
         var pet = PetTabParser.parse(lines);
         if (pet == null) return;
         boolean same = current != null && PetMenuParser.samePet(current.name().getString(), pet.name());
@@ -226,7 +229,6 @@ public final class PetHud {
         if (item == null || item.equalsIgnoreCase("Unknown")) item = same && current.item() != null ? current.item() : cached != null ? cached.item() : null;
         String progress = pet.progress() != null ? pet.progress() : same ? current.progress() : cached != null ? cached.progress() : null;
         current = new Snapshot(icon, name, item, progress, same && pet.progress() == null ? current.amount() : null, true);
-        lastReadAt = System.currentTimeMillis();
     }
 
     public static double scale() {
@@ -256,7 +258,6 @@ public final class PetHud {
         g.pose().scale((float)scale());
         x = 0; y = 0;
         Snapshot pet = current;
-        if (pet != null && System.currentTimeMillis() - lastReadAt > 300_000) { current = null; pet = null; }
         if (preview) { g.fill(x - 2, y - 2, x + WIDTH, y + HEIGHT, 0x88000000); g.outline(x - 2, y - 2, WIDTH + 2, HEIGHT + 2, 0xFFFFFFFF); }
         if (pet == null) {
             g.item(new ItemStack(Items.PLAYER_HEAD), x, y + 2);
