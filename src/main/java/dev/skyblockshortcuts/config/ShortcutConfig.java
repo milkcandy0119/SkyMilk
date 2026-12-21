@@ -22,6 +22,7 @@ public final class ShortcutConfig {
     public boolean petHudEnabled = true;
     public boolean shortcutsEnabled = true;
     public boolean showShortcutControls = true;
+    public boolean updateNotifications = true;
     public boolean shortcutFreeLayout = false;
     public boolean slotLockEnabled = true;
     public boolean slotSwapEnabled = true;
