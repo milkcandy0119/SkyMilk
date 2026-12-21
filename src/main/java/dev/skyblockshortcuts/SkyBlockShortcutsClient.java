@@ -7,6 +7,7 @@ import dev.skyblockshortcuts.hud.MiningHud;
 import dev.skyblockshortcuts.hud.ExtraHud;
 import dev.skyblockshortcuts.ui.SettingsScreen;
 import dev.skyblockshortcuts.ui.FreeShortcutControls;
+import dev.skyblockshortcuts.ui.ShortcutPageDrag;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -93,6 +94,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
 
     public static void finishEditing() {
         if (!editing) return;
+        ShortcutPageDrag.cancel();
         editing = false;
         ShortcutConfig.get().removeEmptyPages();
         ShortcutConfig.save();

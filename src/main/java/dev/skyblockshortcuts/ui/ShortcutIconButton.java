@@ -29,6 +29,10 @@ public final class ShortcutIconButton extends AbstractWidget {
     private int startLeft, startTop;
     private boolean dragging;
 
+    int shortcutSlot() { return slot; }
+    ShortcutEntry shortcutEntry() { return entry; }
+    boolean isShortcutDragging() { return dragging && entry != null; }
+
     public ShortcutIconButton(int x, int y, int slot, ShortcutEntry entry, Screen parent) {
         super(x, y, buttonSize(entry), buttonSize(entry), Component.literal(entry == null ? "Empty shortcut" : entry.name));
         this.entry = entry;
