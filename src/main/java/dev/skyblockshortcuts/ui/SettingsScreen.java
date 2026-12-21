@@ -18,7 +18,7 @@ public final class SettingsScreen extends Screen {
     private int titleClicks;
     public SettingsScreen(Screen parent) { super(Component.translatable("skyblockshortcuts.settings.title")); this.parent = parent; }
     @Override protected void init() {
-        int y = extraVisible ? Math.max(0, (height - 225) / 2) : Math.max(12, (height - 190) / 2);
+        int y = extraVisible ? Math.max(0, (height - 234) / 2) : Math.max(10, (height - 208) / 2);
         columnWidth = Math.min(200, Math.max(100, (width - 30) / 2));
         leftX = width / 2 - columnWidth - 5;
         rightX = width / 2 + 5;
@@ -29,6 +29,7 @@ public final class SettingsScreen extends Screen {
         toggle(leftX, y + 66, "controls", () -> c.showShortcutControls, value -> c.showShortcutControls = value);
         toggle(leftX, y + 105, "lock", () -> c.slotLockEnabled, value -> c.slotLockEnabled = value);
         toggle(leftX, y + 123, "swap", () -> c.slotSwapEnabled, value -> c.slotSwapEnabled = value);
+        toggle(leftX, y + 154, "updates", () -> c.updateNotifications, value -> c.updateNotifications = value);
         toggle(rightX, y + 48, "pet", () -> c.petHudEnabled, value -> c.petHudEnabled = value);
         toggle(rightX, y + 82, "mining", () -> c.miningHudEnabled, value -> c.miningHudEnabled = value);
         toggle(rightX, y + 100, "mining_ring", () -> c.miningRingEnabled, value -> c.miningRingEnabled = value);
@@ -38,12 +39,12 @@ public final class SettingsScreen extends Screen {
             ShortcutConfig.save();
             b.setMessage(readySourceLabel(c.miningReadyFromTimer));
         }).bounds(rightX, y + 136, columnWidth, 17).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width / 2 - 100, y + 162, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width / 2 - 100, y + 177, 200, 20).build());
         if (extraVisible) {
             addRenderableWidget(Button.builder(extraLabel(c.extraEnabled), b -> {
                 c.extraEnabled = !c.extraEnabled; ShortcutConfig.save(); b.setMessage(extraLabel(c.extraEnabled));
-            }).bounds(width / 2 - 100, y + 184, 200, 17).build());
-            addRenderableWidget(new AbstractSliderButton(width / 2 - 100, y + 202, 200, 17, volumeLabel(c.extraVolume), Math.max(0, Math.min(1, c.extraVolume))) {
+            }).bounds(width / 2 - 100, y + 199, 200, 17).build());
+            addRenderableWidget(new AbstractSliderButton(width / 2 - 100, y + 217, 200, 17, volumeLabel(c.extraVolume), Math.max(0, Math.min(1, c.extraVolume))) {
                 @Override protected void updateMessage() { setMessage(volumeLabel(value)); }
                 @Override protected void applyValue() { c.extraVolume = value; ShortcutConfig.save(); }
             });
@@ -71,6 +72,7 @@ public final class SettingsScreen extends Screen {
         g.centeredText(font, title, width / 2, contentY, 0xFFFFFFFF);
         category(g, "shortcuts", leftX, contentY + 38);
         category(g, "slots", leftX, contentY + 95);
+        category(g, "general", leftX, contentY + 144);
         category(g, "pet", rightX, contentY + 38);
         category(g, "mining", rightX, contentY + 72);
         super.extractRenderState(g, x, y, delta);

@@ -12,6 +12,7 @@ English | [繁體中文](README.md)
 - Use command suggestions, search Minecraft and SkyBlock item names, or use a player head as an icon.
 - Lock player inventory slots to prevent movement and dropping, or bind a hotbar slot to an inventory or vanilla armor slot for quick swaps.
 - Show the active pet, held item and experience; move and resize the display, and manage features in the settings.
+- Check for GitHub release updates at startup; notifications can be disabled in settings.
 - Show the mining ability cooldown while holding a pickaxe or drill, with an optional ready notification and sound.
 - An independently toggleable hollow ring around the crosshair fills as the mining ability cools down.
 
@@ -31,6 +32,7 @@ English | [繁體中文](README.md)
 8. Toggle the mining HUD and ready alert under Mining in settings, and drag or scroll over the HUD in the layout editor to move or resize it. The timer uses skill-use messages, item lore, and the server's ready message. Switching skills preserves the cooldown of the skill that was used. The HUD is red while cooling down and green when ready. `~` marks an estimate and unconfirmed state displays Unknown. Enable Hypixel ability cooldown chat messages.
    The crosshair cooldown ring has its own toggle; the HUD layout editor is at the top of settings.
    Choose either Chat or Timer (Beta) as the ready source. Timer mode displays ready and sends the alert when the estimated countdown finishes, even if the server does not send a ready message. Unreflected cooldown reductions can make this estimate differ from the server; if no cooldown duration is available, it will not automatically become ready.
+9. Update notices under General are enabled by default. The mod checks GitHub releases once per game launch and shows a clickable download link after entering the game if a newer version exists. Disabling the option prevents checks on the next launch; re-enabling takes effect on the next launch.
 
 This locks **slots, not item UUIDs**; a slot cannot be locked and bound at the same time. Settings are scoped to the player and server, not individual SkyBlock profiles. Shift-click quick moves from unlocked slots are allowed unless they could fill a locked slot. Double-click collection is blocked if it could collect an item from a locked slot. Client-side protection cannot prevent server- or other mod-driven changes.
 

@@ -35,6 +35,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ShortcutConfig.load();
+        UpdateChecker.start();
         SkyBlockItemCatalog.load();
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         LockControls.register(category);
@@ -67,6 +68,7 @@ public final class SkyBlockShortcutsClient implements ClientModInitializer {
             PetHud.tick(client);
             MiningHud.tick(client);
             ExtraHud.tick(client);
+            UpdateChecker.tick(client);
             if (settingsRequested && !(client.gui.screen() instanceof ChatScreen)) {
                 settingsRequested = false;
                 if (client.player != null) client.gui.setScreen(new SettingsScreen(client.gui.screen()));
