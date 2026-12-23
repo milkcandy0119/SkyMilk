@@ -12,7 +12,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -146,18 +149,68 @@ public final class ItemLocks {
         if (action == ContainerInput.SWAP && isLocked(button)) return true;
         if (action == ContainerInput.QUICK_MOVE && slot != null && slot.hasItem()) {
             ItemStack moving = slot.getItem();
-            // A quick move can also fill an empty or matching locked slot.
-            for (Slot destination : menu.slots) {
-                if (destination == slot || !isLocked(destination) || !destination.mayPlace(moving)) continue;
-                ItemStack existing = destination.getItem();
-                if (existing.isEmpty() || (ItemStack.isSameItemSameComponents(existing, moving)
-                        && existing.getCount() < Math.min(existing.getMaxStackSize(), destination.getMaxStackSize(moving)))) {
-                    return true;
+            if (menu.getClass() == InventoryMenu.class) {
+                // Crafting output can be replenished and quick-moved repeatedly.
+                if (slotId == 0) return couldReachLocked(menu, slot, moving);
+                int start, end;
+                boolean reverse = false;
+                if (slotId == 0) { start = 9; end = 45; reverse = true; }
+                else if (slotId >= 1 && slotId < 9) { start = 9; end = 45; }
+                else {
+                    EquipmentSlot equipment = Minecraft.getInstance().player.getEquipmentSlotForItem(moving);
+                    int armorSlot = 8 - equipment.getIndex();
+                    if (equipment.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !menu.getSlot(armorSlot).hasItem()) {
+                        start = armorSlot; end = armorSlot + 1;
+                    } else if (equipment == EquipmentSlot.OFFHAND && !menu.getSlot(45).hasItem()) {
+                        start = 45; end = 46;
+                    } else if (slotId >= 9 && slotId < 36) { start = 36; end = 45; }
+                    else if (slotId >= 36 && slotId < 45) { start = 9; end = 36; }
+                    else { start = 9; end = 45; }
                 }
+                // A partial equipment move may repeat with a different destination.
+                if (end == start + 1 && moving.getCount() > menu.getSlot(start).getMaxStackSize(moving)) {
+                    return couldReachLocked(menu, slot, moving);
+                }
+                return quickMoveTouchesLock(menu, moving, start, end, reverse);
             }
+            if (menu.getClass() == ChestMenu.class) {
+                int chestSlots = ((ChestMenu) menu).getRowCount() * 9;
+                return slotId < chestSlots
+                        ? quickMoveTouchesLock(menu, moving, chestSlots, menu.slots.size(), true)
+                        : quickMoveTouchesLock(menu, moving, 0, chestSlots, false);
+            }
+            // Unknown menus may have custom transfer rules; retain conservative protection.
+            return couldReachLocked(menu, slot, moving);
         }
         if (action == ContainerInput.PICKUP_ALL) {
             return CollectAllGuard.wouldCollectLocked(menu.getCarried(), menu.slots, ItemLocks::isLocked);
+        }
+        return false;
+    }
+
+    private static boolean quickMoveTouchesLock(AbstractContainerMenu menu, ItemStack moving, int start, int end, boolean reverse) {
+        return QuickMoveGuard.touchesLocked(start, end, reverse, moving.getCount(), moving.isStackable(), new QuickMoveGuard.Destination() {
+            public int mergeCapacity(int index) {
+                Slot target = menu.getSlot(index);
+                ItemStack existing = target.getItem();
+                if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, moving)) return 0;
+                return Math.max(0, target.getMaxStackSize(existing) - existing.getCount());
+            }
+            public int emptyCapacity(int index) {
+                Slot target = menu.getSlot(index);
+                return target.getItem().isEmpty() && target.mayPlace(moving) ? target.getMaxStackSize(moving) : 0;
+            }
+            public boolean locked(int index) { return isLocked(menu.getSlot(index)); }
+        });
+    }
+
+    private static boolean couldReachLocked(AbstractContainerMenu menu, Slot source, ItemStack moving) {
+        for (Slot destination : menu.slots) {
+            if (destination == source || !isLocked(destination)) continue;
+            ItemStack existing = destination.getItem();
+            if ((existing.isEmpty() && destination.mayPlace(moving)) || (moving.isStackable()
+                    && ItemStack.isSameItemSameComponents(existing, moving)
+                    && existing.getCount() < destination.getMaxStackSize(existing))) return true;
         }
         return false;
     }

@@ -63,6 +63,8 @@ Locking and movement/drop protection were tested in an isolated single-player wo
 
 ## Version history
 
+- **1.15.2** — Fix safe Shift-click quick moves being blocked when inventory slots are locked.
+
 - **1.15.1** — Preserve pet HUD data across dungeon transitions and adjust update notice spacing.
 
 - **1.15.0** — Added startup update notifications and cross-page shortcut dragging.
